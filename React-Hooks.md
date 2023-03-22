@@ -1,1 +1,152 @@
-d
+# useState
+- state에 변화가 생기면 알아서 리렌더링
+
+# useEffect
+- 리액트 컴포넌트의 main effect
+    - 컴포넌트에서 리턴되는 결과를 화면에 그려주는 것
+- 리액트 컴포넌트의 side effect
+- 컴포넌트가 화면에 렌더링이 끝난 다음에 어떤 정보를 fetch/axios 등을 통해서 가져와서 나중에 내용을 변경 시키는 등의 네트워크 통신을 함으로써 컴포넌트 자체 렌더링과는 상관없는 뭔가 저 멀리 있는것을 약간 예외적으로 바꾼다.
+
+
+## useEffect와 의존성 배열
+
+### 의존성 배열을 전달하지 않음
+```js
+useEffect(() => {
+    // 작업 내용 (콜백 함수 작성)   
+})
+```
+- `componentDidMount` 와 `componentDidUpdate` 를 합친 것처럼 동작
+- 처음 렌더링 된 직후에 첫 번째 함수 인자인 콜백함수가 실행되고, props를 받거나 상태가 변경되면 컴포넌트의 리렌더링이 발생해 콜백함수가 실행
+
+### 빈 배열
+```js
+useEffect(()=> {
+  //작업 내용 (Callback 함수 작성)
+},[])
+```
+- `componentDidMount`처럼 동작
+- 마운트되고 첫 렌더링이 끝난 직후에만 첫 번째 인자인 함수가 실행
+
+### 배열에 상태나 속성을 지정
+```js
+useEffect(()=> {
+	//작업 내용 (Callback 함수 작성)
+}, [state, props.a])
+```
+- `componentDidMount` 와 `componentDidUpdate` 를 합친 것처럼 동작
+- 처음 렌더링 된 직후(`componentDidMount`)에도 첫번째 함수 인자인 콜백함수가 실행되고, 이 배열에 들어있는 어떤 값에 변경이 생겼을 때(`componentDidUpdate`)도 첫 번째 인자인 콜백함수가 실행
+-  -> 즉, 의존성 배열에 지정한 요소를 관찰하다가 해당 요소의 리렌더링이 발생하는 경우 콜백함수가 실행 
+
+## clean-up function
+- `componentWillUnmount를 useEffect 훅으로 표현한 것
+- 컴포넌트가 언마운트 될 때 이 반환된 함수를 실행
+- useEffect에서 parameter로 넣은 함수의 return 함수 
+- Component의 unmount이전 / update직전에 어떠한 작업을 수행하고 싶다면 Clean-up 함수를 반환해 주어야 한다.
+- clean-up함수를 사용하게되면, 작동 순서는 
+    > re-render -> 이전 effect clean-up -> effect로 실행이 된다.
+
+
+# useContext
+
+## props drilling
+props가 필요한 자식 컴포넌트가 아니더라도, 그 아래 자식 컴포넌트에게 전달하기 위해 props를 전달해야 하는 불필요하고 반복적인 작업
+-> 전역적으로 context로 데이터를 관리하자!
+
+## context API
+- 데이터를 전달해주고 싶은 컨텍스트를 `Context.Provider`로 감싸준다,
+- 데이터를 전달받고 싶은 위치에서 `Context.Consumer`를 사용하여 데이터를 받는다. 
+
+**App.jsx**
+
+`Context.Provider` 의 속성으로는 전달해주고 싶은 값을 value 를 통해서 전달할 수 있습니다.
+
+```jsx
+import Customer1 from "./Customer1";
+import Customer2 from "./Customer2";
+import { MenuContext } from "./Context";
+
+function App() {
+  return (
+    <MenuContext.Provider
+      value={{
+        아메리카노: "3500",
+        카페라떼: "4000",
+      }}
+    >
+      <Customer1 />
+      <Customer2 />
+    </MenuContext.Provider>
+  );
+}
+export default App;
+```
+
+**Context.jsx**
+
+Context는 따로 파일을 생성하여 사용해주도록 하였습니다.`createContext`안에는 데이터의 초깃값이 들어갑니다.  단, 이 초기값은 `Context.Provider` 를 통해 value 값을 설정해주지 않았을 때, 작동합니다.
+
+```jsx
+import { createContext } from "react";
+export const MenuContext = createContext(null);
+```
+
+**Customer1.jsx 와 Customer2.jsx**
+
+아래 예제처럼 데이터를 사용할 하위 컴포넌트에서 `MenuContext.Consumer` 태그로 감싸주어 사용해주어야 합니다.
+
+## useContext
+**Context.jsx**
+
+```jsx
+import { createContext } from "react";
+const Menu = {
+  아메리카노: "3500",
+  카페라떼: "4000",
+};
+export const MenuContext = createContext(Menu);
+```
+
+**Customer1.jsx**
+
+```jsx
+import { useContext } from "react";
+import { MenuContext } from "./Context";
+
+export default function Customer1() {
+  const price = useContext(MenuContext);
+  return <div>1번 고객님은 {price.아메리카노}원을 지불합니다. </div>;
+}
+```
+
+# useReducer
+
+<table>
+<thead>
+    <tr align="center">
+        <td>useState</td>
+        <td>useReducer</td>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+        <td colspan=2 align="center">컴포넌트의 state를 생성하고 관리하기 위한 hook</td>
+    </tr>
+    <tr>
+        <td>사용자가 직접 상태에 접근하는 것이 가능</td>
+        <td>action 객체와 reducer 함수를 통해 상태에 접근<br>복잡한 state를 다루어야 할 때 사용</td>
+    </tr>
+</tbody>
+</table>
+
+## useReducer 기본 구조
+
+```js
+const [state, dispatch] = useReducer(reducer, initialArg, init);
+```
+
+- `state` : 컴포넌트에서 사용하는 상태
+- `dispatch` : reducer 함수를 실행시키는 함수
+- `reducer` : state를 업데이트 하는 함수
+- `initialArg` : state의 기본값
+- `init` : 초기함수 전달 (선택사항)
