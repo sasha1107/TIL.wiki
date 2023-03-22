@@ -148,5 +148,90 @@ const [state, dispatch] = useReducer(reducer, initialArg, init);
 - `state` : 컴포넌트에서 사용하는 상태
 - `dispatch` : reducer 함수를 실행시키는 함수
 - `reducer` : state를 업데이트 하는 함수
+    - 현재의 state와 action값을 전달받아 새로운 state를 반환하는 함수
+    - reducer 함수의 조건
+        - 순수함수로 작성해야 한다.
+        - 상태 변이(stagtue mutation) 지양
+        - => 깊은 복사를 사용하여 업데이트한 state를 반환하여 기존 state를 대체합니다. 구체적인 방법으로는 Object.assign() 또는 spread 연산자를 사용하여 깊은 복사를 수행합니다. 이를 통해 state의 불변을 유지할 수 있습니다.
 - `initialArg` : state의 기본값
 - `init` : 초기함수 전달 (선택사항)
+
+## useReducer 사용법
+#### useReducer 사용 X
+
+```jsx
+import { useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+  console.log(count);
+
+  function down() {
+    setCount(count - 1);
+    console.log('사과를 1개 먹었습니다.');
+  }
+
+  function reset() {
+    setCount(0);
+    console.log('사과를 모두 먹었습니다.');
+  }
+
+  function up() {
+    setCount(count + 1);
+    console.log('사과를 1개 구매했습니다.');
+  }
+
+  return (
+    <div>
+      <p>현재 나에게 있는 사과의 개수는 {count}개</p>
+      <input type="button" value="🍏 1개 먹음!" onClick={down}></input>
+      <input type="button" value="🍎 1개 구매!" onClick={up}></input>
+      <input type="button" value="🍽️ 모두 먹음!" onClick={reset}></input>
+    </div>
+  );
+}
+
+export default App;
+```
+### useReducer 사용
+```jsx
+import { useReducer } from "react";
+
+function reducer(prevCount, action) { // --- ⓷
+  if (action === "up") {
+    return prevCount + 1;
+  } else if (action === "down") {
+    return prevCount - 1;
+  } else if (action === "reset") {
+    return 0;
+  }
+}
+
+function App() {
+  const [count, dispatch] = useReducer(reducer, 0); // --- ⓵
+	// count를 변경하기 위해서는 dispatch를 사용
+
+  function down() { // --- ⓶ action 값 전달
+    dispatch("down");
+  }
+
+  function reset() {
+    dispatch("reset");
+  }
+
+  function up() {
+    dispatch("up");
+  }
+
+  return (
+    <div>
+      <p>현재 나에게 있는 사과의 개수는 {count}개</p>
+      <input type="button" value="🍏 1개 먹음!" onClick={down}></input>
+      <input type="button" value="🍎 1개 구매!" onClick={up}></input>
+      <input type="button" value="🍽️ 모두 먹음!" onClick={reset}></input>
+    </div>
+  );
+}
+
+export default App;
+```
