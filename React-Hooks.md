@@ -235,3 +235,73 @@ function App() {
 
 export default App;
 ```
+
+# useMemo
+- 컴포넌트 성능 최적화를 위해 사용
+- memoization으로 수행한 연산의 결과값을 기억함으로써 불필요한 계산 최소화, 리렌더링 방지
+
+## Memoization
+- 연산의 결과값을 메모리에 저장해두고, 이전 렌더링에서 계산한 값과 현재 렌더링에서의 결과가 같은 경우, 중복 연산을 할 필요 없이 저장해둔 값을 재사용할 수 있으므로 성능을 최적화할 수 있다.
+
+## useMemo의 구조
+```jsx
+// 빈 배열이 들어간 경우
+const result = useMemo(() => calc(a, b), []);     
+
+// 요소가 들어간 경우
+const result = useMemo(() => calc(a, b), [item]); 
+```
+- 첫번째 인자 : 콜백 함수
+    - 콜백 함수의 결과값은 useMemo의 리턴값 -> 재사용하는 결괏값이 됨
+- 두번째 인자 : 의존성 배열
+    - 의존성 배열에 요소가 들어간 경우
+        - 의존성 배열의 전달 값이 변경될 때만 콜백 함수가 실행
+        - 렌더링 과정에서 배열 안의 요소 item의 값이 변경되었는지를 확인 -> 값이 변경된 경우에만 콜백함수 동작
+
+## useMemo VS useEffect
+<table>
+<thead>
+    <tr align="center">
+        <td>useEffect</td>
+        <td>useMemo</td>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+        <td colspan=2 align="center">의존성 배열(Array dependencies)에 전달된 값의 변경 여부에 따라 콜백 함수가 실행</td>
+    </tr>
+    <tr>
+        <td>모든 렌더링이 완료된 이후에 실행</td>
+        <td>렌더링 과정 중에 실행<br>렌더링 과정 중에 의존성 배열의 값이 변경되었는지 확인 한 후 값이 변경되었다면 이전에 저장한 값과 비교하여 값이 다른 경우에만 리렌더링</td>
+    </tr>
+</tbody>
+</table>
+
+# useCallback
+- 성능 최적화를 위해 사용되는 훅
+- 불필요한 리렌더링을 방지하기 위해 특정 함수를 새로 만들지 않고 재사용하고 싶을 때 사용
+- useMemo에서 값이 아닌 함수를 사용할 때의 편의성을 증진시킨 Hook
+
+<table>
+<thead>
+    <tr align="center">
+        <td>useMemo</td>
+        <td>useCallback</td>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+        <td colspan=2 align="center">성능 최적화가 목적</td>
+    </tr>
+    <tr>
+        <td>특정 값을 재사용</td>
+        <td>특정 함수를 재사용</td>
+    </tr>
+    <tr>
+        <td>값의 재사용을 위해 전달된 함수를 실행하고 그 <strong>결과</strong> 를 메모이제이션</td>
+        <td>함수의 재사용을 위해 전달된 <strong>함수 자체</strong>를 메모이제이션</td>
+    </tr>
+</tbody>
+</table>
+
+## 기본 구조
