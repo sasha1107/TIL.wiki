@@ -323,10 +323,10 @@ const memoizedCallback = useCallback(() => {doSomething(a, b)},[a, b]);
 - `{ current: initialValue }` 의 형태로 반환이 되기 때문에 `ref.current` 의 형태로 값의 접근이 가능
 
 ## useRef의 사용 목적
-1. 특정 DOM에 접근하여 제어해야 할 경우
-2. 렌더링과 관계없이 값을 변경하고 싶을 경우
+> 1. 특정 DOM에 접근하여 제어해야 할 경우
+> 2. 렌더링과 관계없이 값을 변경하고 싶을 경우
 
-### 1. 특정 DOM에 접근히야 제야해야 할 경우
+### 1. 특정 DOM에 접근하여 제어해야 할 경우
 리액트의 경우 `querySelector`, `getElementById` 등을 통해 직접 DOM을 조작하는 것을 권장하지 X
 
 그럼에도 불구하고 스크롤바 위치를 파악해야 할 경우나 input 요소에 자동 포커스를 설정해주는 등 직접 DOM을 조작해야 하는 예외적 상황이 있다. => 이 때 `useRef` 사용
@@ -334,8 +334,63 @@ const memoizedCallback = useCallback(() => {doSomething(a, b)},[a, b]);
 **리액트에서 직접 DOM 조작 권장하지 않는 이유**
 > 리액트에서는 virtual DOM을 사용하기 때문에 DOM 조작으로 인한 브라우저 렌더링을 최소화한다는 장점이 있다. 직접 DOM을 조작하게 된다면 virtual DOM을 사용한 브라우저 렌더링 최소화라는 리액트의 장점을 놓치는 일이 발생
 
+```jsx
+import React, { useRef } from "react";
+
+function App() {
+
+  const textInput = useRef(null);  // --- ⓵ useRef 생성
+
+  const ClickBtn = () => {
+    console.log("Click!");
+  };
+
+  const handleClickBtn = () => {
+    textInput.current.focus();  // --- ⓷ useRef가 가리키는 input 태그에 포커스 이벤트 적용
+  };
+  return (
+    <div>
+      <input type="text" />
+      <input type="button" value="ref X" onClick={ClickBtn} />
+      <br />
+      <input type="text" ref={textInput} />  // --- ⓶ ref props로 전달
+      <input type="button" value="ref O" onClick={handleClickBtn} />  
+    </div>
+  );
+};
+
+export default App;
+```
+
+### 2. 렌더링과 관계없이 값을 변경하고 싶을 경우
+
 useRef는 .current의 값이 변경되어도 컴포넌트 리렌더링을 발생시키지 않고, 렌더링을 할 때 동일한 ref 객체를 제공
 
 -> 컴포넌트가 계속해서 렌더링되더라도 컴포넌트가 언마운트되기 전까지 값이 그대로 유지
 
 -> 컴포넌트 값의 변경은 관리해야 하지만 리렌더링을 발생시킬 필요는 없을 때 활용 
+
+## useRef VS useState
+<table>
+<thead>
+    <tr align="center">
+        <td>useState</td>
+        <td>useRef</td>
+    </tr>
+</thead>
+<tbody>
+    <tr>
+        <td colspan=2 align="center">상태 관리를 위해 사용</td>
+    </tr>
+    <tr>
+        <td>state가 변경된 후 리렌더링</td>
+        <td>state가 변경되어도 리렌더링 하지 않음<br>
+          내부적으로 값이 변하여 컴포넌트가 렌더링 되기 전까지는 변경된 값이 보이지 않다가 렌더링이 되는 시점에 변경된 값이 보이게 됨
+        </td>
+    </tr>
+    <tr>
+        <td>컴포넌트의 생애주기와 밀접한 연관이 있는 요소<br>-> 렌더링과 관련이 없는 값을 저장하기에 적합하지 않다.</td>
+        <td>state 렌더링과 무관한 값과 이전의 값을 저장하기에 적합하다.</td>
+    </tr>
+</tbody>
+</table>
