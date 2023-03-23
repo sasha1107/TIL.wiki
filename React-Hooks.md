@@ -394,3 +394,47 @@ export default App;
     </tr>
 </tbody>
 </table>
+
+
+# 커스텀 훅
+
+## useTitle
+
+```mermaid
+graph TD;
+    A[새로운 컴포넌트가 mount]-->B[해당 컴포넌트에서 useTitle 호출 + 변경하고자 하는 title 전달];
+    B-->|useTitle|C[Document Title을 입력받은 title로 변경];
+    subgraph useEffect
+    C-->|해당 컴포넌트가 사라질 때 동작할 clean up 함수 반환|D[Document Title 원래대로 돌려넣기 위한 clean up function];
+    end
+```
+
+**useTitle.js**
+```js
+import { useEffect } from 'react';
+
+const useTitle = (title) => {
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = title;
+
+    return () => (document.title = prevTitle);
+  }, [title]);
+};
+
+export default useTitle;
+```
+**Login.js**
+```jsx
+import useTitle from './useTitle';
+
+function Login() {
+  useTitle('Login - React');
+
+  return <div>Login 페이지</div>
+}
+
+export default Login;
+```
+
+## useClick
