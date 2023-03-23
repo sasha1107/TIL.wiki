@@ -62,7 +62,7 @@ p {
     | 한 페이지에 하나만 | 한 페이지에 여러개 가능 |
     | 한 태그에 한 아이디 | 한 태그에 여러 클래스 가능 |
 - class 명 컨벤션
-    - 알파벳 또는 ‘_’ (언더바), ‘-’(하이픈)으로 시작
+    - 알파벳 또는 `_` (언더바), `-`(하이픈)으로 시작
     - 직관적, 간단명료
 
 ```css
@@ -208,17 +208,17 @@ h1, h2, h3 {color: red;}
 
 - **콘텐츠(content) 박스**
     - 요소의 콘텐츠가 표시되는 영역
-    - `[width](https://developer.mozilla.org/ko/docs/Web/CSS/width)` , `[height](https://developer.mozilla.org/ko/docs/Web/CSS/height)` 속성을 사용해서 크기 제어
+    - [width](https://developer.mozilla.org/ko/docs/Web/CSS/width) , [height](https://developer.mozilla.org/ko/docs/Web/CSS/height) 속성을 사용해서 크기 제어
 - **패딩(padding) 박스**
     - content와 border 사이의 공간
-    - `[padding](https://developer.mozilla.org/ko/docs/Web/CSS/padding)`과 관련 속성을 사용해 패딩 크기 제어
+    - [padding](https://developer.mozilla.org/ko/docs/Web/CSS/padding)과 관련 속성을 사용해 패딩 크기 제어
 - **보더(border) 박스**
     - content와 padding을 둘러싸는 테두리
-    - `[border](https://developer.mozilla.org/ko/docs/Web/CSS/border)`와 관련 속성을 사용하여 보더의 크기, 스타일 제어
+    - [border](https://developer.mozilla.org/ko/docs/Web/CSS/border)와 관련 속성을 사용하여 보더의 크기, 스타일 제어
 - **마진(margin) 박스**
     - border 바깥 쪽 영역
     - 요소와 요소 사이의 공백 역할
-    - `[margin](https://developer.mozilla.org/ko/docs/Web/CSS/margin)`과 관련 속성을 사용하여 마진 크기 제어
+    - [margin](https://developer.mozilla.org/ko/docs/Web/CSS/margin)과 관련 속성을 사용하여 마진 크기 제어
     
 
 ---
@@ -226,8 +226,6 @@ h1, h2, h3 {color: red;}
 # 2. 박스의 유형
 
 ![튜토리얼로 배우는 HTML&CSS](7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/Untitled%201.png)
-
-튜토리얼로 배우는 HTML&CSS
 
 ## 2.1 블록 박스
 
@@ -256,8 +254,6 @@ h1, h2, h3 {color: red;}
 ### 2.3.1 **외부 디스플레이 타입**
 
 ![위니브](7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/2-fin.png)
-
-위니브
 
 - `inline` : 인라인 박스로 박스의 유형을 결정합니다.
     
@@ -342,18 +338,17 @@ button {
 
 - `none` 선이 없음
 - `solid` 직선
-- `dotted` 점선.
-    
-    ![스크린샷 2022-03-18 오후 12.03.33.png](7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/%E1%84%89%E1%85%B3%E1%84%8F%E1%85%B3%E1%84%85%E1%85%B5%E1%86%AB%E1%84%89%E1%85%A3%E1%86%BA_2022-03-18_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_12.03.33.png)
+- `dotted` 점선
+
+    <img src="7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/%E1%84%89%E1%85%B3%E1%84%8F%E1%85%B3%E1%84%85%E1%85%B5%E1%86%AB%E1%84%89%E1%85%A3%E1%86%BA_2022-03-18_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_12.03.33.png" width='150px'/>
     
 - `dashed` 바느질선
-    
-    ![스크린샷 2022-03-18 오후 12.03.54.png](7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/%E1%84%89%E1%85%B3%E1%84%8F%E1%85%B3%E1%84%85%E1%85%B5%E1%86%AB%E1%84%89%E1%85%A3%E1%86%BA_2022-03-18_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_12.03.54.png)
+
+    <img src="7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/%E1%84%89%E1%85%B3%E1%84%8F%E1%85%B3%E1%84%85%E1%85%B5%E1%86%AB%E1%84%89%E1%85%A3%E1%86%BA_2022-03-18_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_12.03.54.png" width='150px'/>
     
 - `double` 이중선
     
-    ![double.png](7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/double.png)
-    
+    <img src="7%20CSS%20Box%20Model%207f6e4eb3368f40399d54ffd78bb246e4/double.png" width='150px'/>
 
 - `groove` 테두리가 오목하게 안쪽으로 파인 선
     
