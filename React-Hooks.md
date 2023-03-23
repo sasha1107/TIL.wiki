@@ -437,4 +437,128 @@ function Login() {
 export default Login;
 ```
 
-## useClick
+## useToggle
+
+**useToggle.js**
+```js
+import { useState } from "react";
+
+const useToggle = (initialValue = false) => {
+  const [value, setValue] = useState(initialValue);
+
+  const toggleValue = () => { setValue(!value) };
+
+  return [value, toggleValue];
+};
+
+export default useToggle;
+```
+
+- 매개변수로 초기값을 받으며, 값이 없을 경우 `false`가 지정
+- 현재 토글의 상태를 나타내는 state 변수와 토글의 상태를 전환시키는 함수를 설정하여 배열로 반환
+
+**useToggle 사용하여 체크박스 만들기**
+```jsx
+function App() {
+  const [isChecked, setIsChecked] = useToggle();
+
+return (
+<>
+	<h3>음료를 주문하시겠어요? 🥤</h3>
+  <label for='check'>
+    <input
+      type='checkbox'
+      id='check'
+      onChange={setIsChecked}
+    />
+    {isChecked ? "네" : "아니요"}
+  </label>
+</>
+	);
+}
+```
+
+## useAxios
+- 첫번째 인자 : url
+- 두번째 인자 : headers, 추가할 데이터를 담은 객체 형식의 데이터 작성
+
+**useAxios.js**
+```jsx
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
+axios.defaults.baseURL = 'https://jsonplaceholder.typicode.com';
+
+function useAxios(params) {
+    const [response, setResponse] = useState(null);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
+
+    const fetchData = async (params) => {
+        try{
+            const res = await axios(params);
+            setResponse(res.data);
+            }catch(err) {
+                setError(err);
+            }
+            finally{
+                setLoading(false);
+            };
+    };
+
+    useEffect(() => {
+        fetchData(params);
+    }, []);
+
+    return { response, error, loading };
+};
+
+export default useAxios;
+```
+
+- 렌더링될 떄 최초로 한 번 `fetchData` 함수 실행
+-> `response`, `error`, `loading`을 return + `params`라는 인자를 받음
+  - `response`: 요청 방식에 따른 데이터
+  - `error`: 요청에 성공하지 못했을 때 에러 메시지
+  - `loading`: 요청이 완료되기 전까지 사용자에게 보여질 메시지를 컨트롤하는 역할
+
+**useAxios 활용예제**
+```jsx
+import useAxios from './useAxios';
+
+function App() {
+  const { response, error, loading } = useAxios({
+    method: 'GET',
+    url: '/posts',
+  });
+//  {url, method, body, headers}로 구성된 객체를 생성하고 useAxios 에 인수를 전달하여 HTTP 호출을 수행합니다.
+
+  return (
+    <div className="app">
+      {loading ? (
+        <div>Loading...</div>
+      ) : (
+        <>
+          <h1>게시글 목록</h1>
+          <ul>
+            {response && response.map(
+              (res, index) => 
+                <li key={index}>
+                  <h1> 제목 : 
+                    {error && error.message}
+                    {res && res.title}
+                  </h1>
+                  <p>{res.body}</p>
+                </li>
+              
+            )}    
+          </ul>
+        </>
+        
+      )}
+    </div>
+  );
+};
+
+export default App;
+```
