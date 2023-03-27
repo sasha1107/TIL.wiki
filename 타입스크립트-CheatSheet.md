@@ -643,6 +643,10 @@ e: KeyboardEvent<HTMLButtonElement>
 ```ts
 e: ChangeEvent<HTMLInputElement>
 ```
+- form Submit Event
+```ts
+e: FormEvent<HTMLFormElement>
+```
 
 # styled-components + TS
 
