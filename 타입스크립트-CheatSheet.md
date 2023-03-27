@@ -639,6 +639,10 @@ e: MouseEvent<HTMLButtonElement>
 ```ts
 e: KeyboardEvent<HTMLButtonElement>
 ```
+- input OnChange Event
+```ts
+e: ChangeEvent<HTMLInputElement>
+```
 
 # styled-components + TS
 
