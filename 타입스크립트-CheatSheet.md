@@ -3,16 +3,26 @@
 - `string`
 - `number`
 - `boolean`
+- `never` (빈 배열일 때)
 
 ##  array
 - array 안의 요소 타입 정의
   ```ts
   let students: string[] = ['Tom', 'Jerry']
   ```
+- 제네릭 방식
+  ```ts
+  let students: Array<string> = ['Tom', 'Jerry']
+  ```
 - array 안에 여러 개의 타입 (유니온 사용)
   ```ts
     let arr: (string | number)[] = ['Tom', 25];
   ```
+
+## 객체
+```ts
+const obj: { lat: number, lon: number } = { lat: 37.5, lon: 127.5}
+```
 # 함수
 - 기본
   ```ts
@@ -461,6 +471,74 @@ interface Menu {
 interface SetMenu extends Menu{
   option: string;
 }
+```
+
+# enum
+```ts
+const enum EDirection {
+  Up,
+  Down,
+  Left,
+  Right
+}
+
+const a = EDirection.Up; // 0
+const b = EDirection.Left; // 2
+
+function walk(dir: EDirection) {}
+walk(EDirection.Left);
+```
+
+- 아래 객체 형태와 동일함
+```ts
+const ODirection = {
+  Up: 0,
+  Down: 1,
+  Left: 2,
+  Right: 3,
+} as const;
+// readonly로 변환됨(수정 안됨)
+
+const a = ODirection.Up; // 0
+const b = ODirection.Left; // 2
+
+type Direction = typeof ODirection[keyof typeof ODirection];
+function run(dir: Direction) {}
+run(ODirection.Right);
+```
+
+# keyof & typeof
+
+## keyof
+```ts
+const obj = {
+  a : '123',
+  b : 'hello',
+  c : 'world 
+} as const;
+
+type Key = keyof typeof obj; // "a" | "b" | "c"
+// typeof obj에서 key들만 뽑아오고 싶다.
+
+// value들만 가져오고 싶다면
+typeof obj[keyof typeof obj] // "123" | "hello" | "world"
+```
+
+## typeof
+```ts
+const obj = {
+  a : '123',
+  b : 'hello',
+  c : 'world 
+} as const;
+
+typeof obj;
+// =>
+// const obj: {
+//   a: string;
+//   b: string;
+//   c: string;
+// }
 ```
 
 # 타입 확정하기 (타입 좁히기 & 타입 단언)
