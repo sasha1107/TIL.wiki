@@ -249,3 +249,24 @@ store.dispatch(logOut());
 console.log('5th', store.getState());
 ```
 </details>
+
+## 📁 폴더 구조 잡기
+- 일반적으로
+```
+src
+├── action.js
+├── reducer.js
+└── store.js
+```
+
+- action, reducer가 많아지면
+```
+src
+├── actions
+│   ├── action1.js
+│   └── action2.js
+├── reducers
+│   ├── reducer1.js
+│   └── reducer2.js
+└── store.js
+```
