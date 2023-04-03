@@ -270,3 +270,56 @@ src
 │   └── reducer2.js
 └── store.js
 ```
+
+## combineReducer (reducer 쪼개기)
+- reducer가 길어질 때 reducer를 쪼개기 위해 redux에서 제공해줌
+
+- postReducer.js
+    ```js
+    const initialState = [];
+
+    export const postReducer = (prevState = initialState, action) => { // 새로운 state 만들어주기
+        switch (action.type) {
+            case 'ADD_POST':
+            return [...prevState, action.data];
+            default:
+            return prevState;
+        }
+    };
+    ```
+
+- userReducer.js
+    ```js
+    const initialState = {
+    isLoggingIn: false,
+    data: null,
+    };
+
+    const userReducer = (prevState = initialState, action) => { // 새로운 state 만들어주기
+        switch (action.type) {
+            case 'LOG_IN':
+            return {
+                ...prevState,
+                data: action.data,
+            };
+            case 'LOG_OUT':
+            return {
+                ...prevState,
+                data: null,
+            };
+            default:
+            return prevState;
+        }
+    };
+    ```
+- index.js
+    ```js
+    import { combineReducers } from 'redux'
+    import { userReducer } from "./userReducer"
+    import { postReducer } from "./postReducer"
+
+    export const rootReducer = combineReducers({
+        user: userReducer,
+        posts: postReducer,
+    })
+    ```
