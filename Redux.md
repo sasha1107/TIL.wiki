@@ -17,15 +17,16 @@
 
 ![data_flow](https://user-images.githubusercontent.com/78977003/229394300-a67075fd-3347-4ed7-b293-9af5640a9446.jpg)
 
-
 1. 하나의 중앙 데이터 store를 갖습니다. (데이터는 state(상태)를 말합니다.)
 2. 상태값을 바뀔 때마다 데이터들의 state 값을 수정해줄 reducer 함수를 만듭니다. 
 3. dispatch를 사용하여 reducer에게 state 값을 수정하라고(action 값을 전달) 요청합니다.
 4. reducer가 state값을 수정하면, subscribe를 사용하여 수정된 부분을 UI에 업로드합니다.
 
 ## store 만들기
-앱의 상태를 보관하는 Redux 저장소를 만듭니다.
-API로는 {subscribe, dispatch, getState }가 있습니다.
+- 앱의 상태를 보관하는 Redux 저장소를 만듭니다.
+- 스토어에는 저장하고 싶은 사용자의 상태를 저장
+- 한 개의 프로젝트 당 하나의 store만 가질 수 있습니다.
+- API로는 {subscribe, dispatch, getState }가 있습니다.
 
 ```js
 const { createStore } = require('redux') // CommonJS
@@ -57,3 +58,91 @@ const changeCompA = (data) => {
   };
 };
 ```
+
+## reducer
+- state는 reducer를 통해서만 값을 처리할 수 있다.
+- reducer는 전달된 액션(action)과 이전 state값을 가지고 어떻게 값을 처리해줘야할지 결정한다.
+- 실제 값의 변경이 일어나서 reducer가 호출되면 액션(action)에 따라서 값이 바뀌게 되고 새로운 state값을 반환한다.
+
+```js
+const reducer = (prevState, action) => { // 새로운 state 만들어주기
+  switch (action.type) {
+    case 'CHANGE_COMP_A':
+      return {
+        ...prevState,
+        compA: action.data,
+      };
+    case 'CHANGE_COMP_B':
+      return {
+        ...prevState,
+        compB: action.data,
+      };
+    case 'CHANGE_COMP_C':
+      return {
+        ...prevState,
+        compC: action.data,
+      };
+    default:
+      return prevState;
+  }
+};
+```
+
+
+<details>
+<summary>전체 코드</summary>
+
+```js
+const { createStore } = require('redux');
+
+const reducer = (prevState, action) => { // 새로운 state 만들어주기
+  switch (action.type) {
+    case 'CHANGE_COMP_A':
+      return {
+        ...prevState,
+        compA: action.data,
+      };
+    case 'CHANGE_COMP_B':
+      return {
+        ...prevState,
+        compB: action.data,
+      };
+    case 'CHANGE_COMP_C':
+      return {
+        ...prevState,
+        compC: action.data,
+      };
+    default:
+      return prevState;
+  }
+};
+
+const initialState = {
+  compA: 'a',
+  compB: 12,
+  compC: null,
+};
+
+const store = createStore(reducer, initialState);
+store.subscribe(() => { // react-redux 안에 들어있어요.
+  console.log('changed'); // 화면 바꿔주는 코드 여기서
+});
+
+console.log('1st', store.getState());
+
+const changeCompA = (data) => {
+  return { // action
+    type: 'CHANGE_COMP_A',
+    data,
+  };
+};
+
+// store.dispatch({
+//   type: 'CHANGE_COMP_A',
+//   data: 'b',
+// });
+store.dispatch(changeCompA('b'));
+
+console.log('2nd', store.getState());
+```
+</details>
