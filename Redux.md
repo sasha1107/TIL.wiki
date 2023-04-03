@@ -17,6 +17,9 @@
 
 ![data_flow](https://user-images.githubusercontent.com/78977003/229394300-a67075fd-3347-4ed7-b293-9af5640a9446.jpg)
 
+![hqdefault](https://user-images.githubusercontent.com/78977003/229400749-31fb3c3d-3d44-4421-8f59-f57ba9a887f2.jpg)
+
+
 1. 하나의 중앙 데이터 store를 갖습니다. (데이터는 state(상태)를 말합니다.)
 2. 상태값을 바뀔 때마다 데이터들의 state 값을 수정해줄 reducer 함수를 만듭니다. 
 3. dispatch를 사용하여 reducer에게 state 값을 수정하라고(action 값을 전달) 요청합니다.
