@@ -19,6 +19,11 @@
     let arr: (string | number)[] = ['Tom', 25];
   ```
 
+## tuple
+```ts
+const tuple: [string, number] = ['1', 1];
+```
+
 ## 객체
 ```ts
 const obj: { lat: number, lon: number } = { lat: 37.5, lon: 127.5}
@@ -35,6 +40,17 @@ const obj: { lat: number, lon: number } = { lat: 37.5, lon: 127.5}
   ```ts
   function print(x?: string) { }
   ```
+
+# 제네릭
+
+## 제네릭 선언 위치 기억하기
+```ts
+function a<T>() {}
+class B<T>() {}
+interface C<T> {}
+type D<T> = {};
+const e = <T>() => {};
+```
 
 # 유틸리티 타입(Utility Types)
 TypeScript는 일반적인 타입 변환을 쉽게 하기 위해서 몇 가지 유틸리티 타입을 제공합니다. 이러한 유틸리티는 전역으로 사용 가능합니다.
@@ -668,7 +684,114 @@ let strLength: number = (<string>someValue).length;
 
 # [함수 오버로딩](https://lakelouise.tistory.com/194)
 
+
+
+# styled-components + TS
+
+## styled-components 에서 props
+```ts
+// styled-components에 1개 props 타입지정
+// const Container = styled.div< {프롭스명 : 타입지정} >`
+const ImgaeListWrapper = styled.div<{ height: string }>`
+  margin-top: 20px;
+  width: 860px;
+  height: ${props => props.height};
+`;
+```
+
+# d.ts 파일 
+- `declare`
+- 타입만 저장하는 파일
+- 자바스크립트로 컴파일되지 않음
+- 그냥 일반 ts 파일에 타입 선언해도 됨
+- BUT, import한 것과 인터페이스 이름이 겹치면 에러 발생 -> 이럴 경우 d.ts로 분리(d.ts는 타입만 있고 구현은 없는 파일)
+- types/모듈명.d.ts (꼭 types 폴더 안에 있을 필요는 없음)
+```ts
+declare module "모듈명" {
+  // import나 export 하나 필수
+}
+```
+```ts
+declare module "*.png"
+declare module "*.otf"
+declare module "*.wav"
+declare module "*.css"
+declare module "*.json"
+
+declare global {
+    interface Window {
+        kakao: any;
+    }
+}
+export {};
+```
+
+# ts 라이브러리 븐석
+- npmjs.com에서 패키지를 검색했을 때 패키지 우측에 TS로 뜨면 ts 지원 라이브러리이고, DT로 뜨면 @types를 설치해야 하며, 그것마저 없으면 직접 타이핑해야 함
+
 # React + TS
+```ts
+function App(): JSX.Element {
+  ...
+}
+
+const App: FC<{}> = () => <div />;
+
+interface Element extends React.ReactElement<any, any> { }
+
+interface ReactElement<P = any, T extends string | JSXElementConstructor<any> = string | JSXElementConstructor<any>> {
+    type: T;
+    props: P;
+    key: Key | null;
+}
+
+type JSXElementConstructor<P> =
+        | ((props: P) => ReactElement<any, any> | null)
+        | (new (props: P) => Component<any, any>);
+      
+class Component<P, S> {
+  render(): ReactNode;
+}
+
+interface FunctionComponent<P = {}> {
+//    (props: PropsWithChildren<P>, context?: any): ReactElement<any, any> | null; // React17
+    (props: P, context?: any): ReactElement<any, any> | null;
+    propTypes?: WeakValidationMap<P> | undefined;
+    contextTypes?: ValidationMap<any> | undefined;
+    defaultProps?: Partial<P> | undefined;
+    displayName?: string | undefined;
+}
+
+type ReactText = string | number;
+type ReactChild = ReactElement | ReactText;
+type ReactFragment = {} | Iterable<ReactNode>;
+type ReactNode = ReactChild | ReactFragment | ReactPortal | boolean | null | undefined;
+interface ReactPortal extends ReactElement {
+    key: Key | null;
+    children: ReactNode;
+}
+
+type FC<P = {}> = FunctionComponent<P>;
+
+interface FunctionComponent<P = {}> {
+    (props: PropsWithChildren<P>, context?: any): ReactElement<any, any> | null;
+    propTypes?: WeakValidationMap<P> | undefined;
+    contextTypes?: ValidationMap<any> | undefined;
+    defaultProps?: Partial<P> | undefined;
+    displayName?: string | undefined;
+}
+
+type VFC<P = {}> = VoidFunctionComponent<P>;
+
+interface VoidFunctionComponent<P = {}> {
+    (props: P, context?: any): ReactElement<any, any> | null;
+    propTypes?: WeakValidationMap<P> | undefined;
+    contextTypes?: ValidationMap<any> | undefined;
+    defaultProps?: Partial<P> | undefined;
+    displayName?: string | undefined;
+}
+```
+
 
 ## JSX 타입
 ```ts
@@ -676,9 +799,38 @@ const 박스: JSX.Element = <div></div>;
 const 버튼: JSX.Element = <button></button>;
 ```
 
-# React Hooks + TS
+## Hooks
+### 훅 타이핑
+```ts
+function useState<S>(initialState: S | (() => S)): [S, Dispatch<SetStateAction<S>>];
+function useState<S = undefined>(): [S | undefined, Dispatch<SetStateAction<S | undefined>>];
 
-## useState
+type SetStateAction<S> = S | ((prevState: S) => S);
+type Dispatch<A> = (value: A) => void;
+
+function useRef<T>(initialValue: T): MutableRefObject<T>;
+function useRef<T>(initialValue: T|null): RefObject<T>;
+function useRef<T = undefined>(): MutableRefObject<T | undefined>;
+
+interface MutableRefObject<T> {
+    current: T;
+}
+interface RefObject<T> {
+    readonly current: T | null;
+}
+
+function useLayoutEffect(effect: EffectCallback, deps?: DependencyList): void;
+function useEffect(effect: EffectCallback, deps?: DependencyList): void;
+
+type EffectCallback = () => (void | Destructor);
+type DependencyList = ReadonlyArray<unknown>;
+type Destructor = () => void | { [UNDEFINED_VOID_ONLY]: never };
+
+function useCallback<T extends Function>(callback: T, deps: DependencyList): T;
+function useMemo<T>(factory: () => T, deps: DependencyList | undefined): T;
+```
+
+### useState
 ```tsx
 const [count, setCount] = useState<number>(0)
 ```
@@ -698,7 +850,7 @@ interface User {
 const [users, setUsers] = useState<User[] | null>(null)
 ```
 
-## useRef 
+### useRef 
 ```ts
 const inputRef = useRef<HTMLInputElement>(null)
 ```
@@ -706,14 +858,14 @@ const inputRef = useRef<HTMLInputElement>(null)
 <input ref={inputRef} type="text" />
 ```
 
-# 이벤트
+## 이벤트
 
-## 클릭 이벤트
+### 클릭 이벤트
 ```ts
 e: MouseEvent<HTMLButtonElement>
 ```
 
-## 키보드 이벤트
+### 키보드 이벤트
 ```ts
 e: KeyboardEvent<HTMLButtonElement>
 ```
@@ -726,34 +878,42 @@ e: ChangeEvent<HTMLInputElement>
 e: FormEvent<HTMLFormElement>
 ```
 
-# styled-components + TS
-
-## styled-components 에서 props
+# redux의 타이핑
 ```ts
-// styled-components에 1개 props 타입지정
-// const Container = styled.div< {프롭스명 : 타입지정} >`
-const ImgaeListWrapper = styled.div<{ height: string }>`
-  margin-top: 20px;
-  width: 860px;
-  height: ${props => props.height};
-`;
-```
-
-# d.ts 파일 
-- `declare`
-- 타입만 저장하는 파일
-- 자바스크립트로 컴파일되지 않음
-```ts
-declare module "*.png"
-declare module "*.otf"
-declare module "*.wav"
-declare module "*.css"
-declare module "*.json"
-
-declare global {
-    interface Window {
-        kakao: any;
-    }
+export interface Dispatch<A extends Action = AnyAction> {
+  <T extends A>(action: T, ...extraArgs: any[]): T
 }
-export {};
+
+export interface Action<T = any> {
+  type: T
+}
+
+export interface AnyAction extends Action {
+  // Allows any extra properties to be defined in an action.
+  [extraProps: string]: any
+}
+
+export interface ActionCreator<A, P extends any[] = any[]> {
+  (...args: P): A
+}
+
+export type Reducer<S = any, A extends Action = AnyAction> = (
+  state: S | undefined,
+  action: A
+) => S
+
+export interface MiddlewareAPI<D extends Dispatch = Dispatch, S = any> {
+  dispatch: D
+  getState(): S
+}
+
+export interface Middleware<
+  _DispatchExt = {}, // TODO: remove unused component (breaking change)
+  S = any,
+  D extends Dispatch = Dispatch
+> {
+  (api: MiddlewareAPI<D, S>): (
+    next: D
+  ) => (action: D extends Dispatch<infer A> ? A : never) => any
+}
 ```
