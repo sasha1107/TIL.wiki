@@ -1,0 +1,56 @@
+# Redux
+
+## 리덕스의 필요성
+
+> Props Drilling
+
+## 용어 정리
+
+- `store`: 데이터 묶음
+- `state`: 데이터
+- `action`: `state`를 어떻게 바꿀지에 대한 행동
+- `dispatch`: `action`을 실행(함수)
+- `middleware`: `ditpatch`와 `reducer` 사이에 껴서
+- `reducer`: 새로운 객체를 만들어서 `state`를 대체(덮어쓰기)
+
+## 리덕스 Flow
+
+1. 하나의 중앙 데이터 store를 갖습니다. (데이터는 state(상태)를 말합니다.)
+2. 상태값을 바뀔 때마다 데이터들의 state 값을 수정해줄 reducer 함수를 만듭니다. 
+3. dispatch를 사용하여 reducer에게 state 값을 수정하라고(action 값을 전달) 요청합니다.
+4. reducer가 state값을 수정하면, subscribe를 사용하여 수정된 부분을 UI에 업로드합니다.
+
+## store 만들기
+앱의 상태를 보관하는 Redux 저장소를 만듭니다.
+API로는 {subscribe, dispatch, getState }가 있습니다.
+
+```js
+const { createStore } = require('redux') // CommonJS
+import { createStore } from 'redux' // ES6
+
+const store = createStore(reducer, initialState)
+```
+
+## initialState 지정
+```js
+const initialState = {
+  compA: 'a',
+  compB: 12,
+  compC: null,
+};
+```
+
+## action creator
+- action은 객체이다.
+- 상태를 바로 변경하는 대신, action이라 불리는 평범한 객체를 통해 일어날 변경을 명시한다.
+그리고 각각의 액션이 전체 애플리케이션의 상태를 어떻게 변경할지 결정하는 특별한 함수인 **reducer**를 작성한다.
+- 함수 자체가 액션이 아니라 액션들을 동적으로 만들어내는 액션 크리에이터
+
+```js
+const changeCompA = (data) => {
+  return { // action
+    type: 'CHANGE_COMP_A',
+    data,
+  };
+};
+```
