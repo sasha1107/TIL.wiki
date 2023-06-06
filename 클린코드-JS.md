@@ -516,7 +516,121 @@ function 오늘하루(condition, weather, isJob) {
 ```
 
 ## 부정 조건문 지양하기
-## Default Case 고려하기
+
+```js
+if (!isNaN(3)){
+    console.log('숫자입니다');
+}
+```
+
+- 생각을 여러 번 해야할 수 있다.
+- 프로그래밍 언어 자체로 if문이 true부터 온다.
+- 부정 조건문을 사용하는 경우
+    - Early Return 
+    - Form validation
+    - 보안 혹은 검사하는 로직
+
+
+## Default Case(엣지케이스) 고려하기
+
+- 안전하고 확장성 높은 코드 작성을 위해 필요함
+- 사용자의 실수를 예방하자!
+- default case를 고려하는 습관을 들이자.
+
+```diff
+function sum(x, y) {
++    x = x || 1
++    y = y || 1
+
+    return x + y;
+}
+```
+
+**`switch` 문에서 `default` 값**
+```diff
+function registerDay(userInputDay){
+    switch (userInputDay){
+        case '월요일':
+        case '화요일':
+        case '수요일':
+        case '목요일':
+        case '금요일':
+        case '토요일':
+        case '일요일':
++        default: 
++            throw Error('입력값이 유효하지 않습니다.')
+    }
+}
+```
+
+리액트 라우터 `Switch`문에서도
+```diff
+const Root = () => {
+    <Router history={browserHistory}>
+        <Switch>
+            <Route path='/' component={App} />
+            <Route path='/welcome' component={Welcome} />
++            <Route component={NotFound} />
+        </Switch>
+    </Router>
+}
+```
+
 ## 명시적인 연산자 사용 지향하기
-## Nullish 병합 연산자
+
+- 연산자 우선순위를 외우기보다는 괄호 사용하여 연산자 우선 순위를 지정
+- 나중에 내가 보기에도 편리하도록
+- 예측 가능하고 디버깅하기 쉬운 코드를 작성하자
+
+```diff
+- if (isLogin && token || user)
++ if ((isLogin && token) || user)
+```
+
+```diff
+- number++;
++ number = number + 1'
+```
+
+## Nullish 병합 연산자 `??` (Nullish coalescing operator)
+
+- 좌측 항이 `null`이거나 `undefined`일 때만 =>  다음 truthy 값을 반환한다.
+- `||` 는 좌측항이 falsy한 값일 때 => 다음 truthy 값을 반환한다.
+
+```js
+let height = 0;
+
+alert(height || 100); // 100
+                      // 0은 falsy 이므로 false
+                      
+alert(height ?? 100); // 0 
+```
+[**No chaining with AND or OR operators**](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing#no_chaining_with_and_or_or_operators)
+```js
+null || undefined ?? "foo"; // raises a SyntaxError ⚠️
+true || undefined ?? "foo"; // raises a SyntaxError ⚠️
+                            // Syntax Error: Logical expressions nd coalesce expressions cannot be mixed. Wrap either by parentheses.
+(null || undefined) ?? "foo"; // ✅
+(true || undefined) ?? "foo"; // ✅
+```
+
+사람들이 실수를 많이 한다는 이유로 문법적으로 제약시켜버려서 에러를 발생하도록 함
+
 ## 드모르간의 법칙
+
+- 더 복잡해진다고 생각할 수도 있겠지만 뒤에 연산이 더 붙는다고 생각하면 드모르간의 법칙을 사용하는 것이 더 나을 수 있다.
+
+```diff
+const isValidUser = true; // 서버에서 받아옴
+const isValidToken = true; // 서버에서 받아옴
+
+if (isValidUser && isValidUser) {
+    console.log('로그인 성공');
+}
+- if (!(isValidUser && isValidUser)) {
+-     console.log('로그인 실패');
+- }
++ if (!isValidUser || !isValidUser)) {
++     console.log('로그인 실패');
++ }
+```
