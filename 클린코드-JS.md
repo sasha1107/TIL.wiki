@@ -65,3 +65,458 @@
 |변수에 할당할 수 없고, 함수 이름을 생략할 수 없다.|익명 함수를 하나 만들어 변수에 할당|
 |`function sum(a,b){ return a + b;}`|`const sum = (a,b) => a + b`|
 |런타임에서 함수 선언문이 실행되기 이전에 함수를 참조할 수 있으며 호출할 수도 있다.<br>(함수 호이스팅)|- 함수 호이스팅이 발생하는 것이 아니라 변수 호이스팅이 발생. <br>- 함수 표현식으로 정의한 함수는 반드시 함수 표현식 이후에 참조, 호출해야 한다.|
+
+- - -
+
+# 타입 다루기
+
+
+## 타입 검사
+
+자바스크립트는 동적인 타입을 가진 언어이다. 그렇기 때문에 타입 검사가 어려움  
+```js
+typeof undefined
+typeof '123'
+Objcet.prototype.toString.call(검사할대상)
+```
+## undefined VS null
+
+
+|`undefined`|`null`|
+|:-:|:-:|
+|아무것도 지정하지 않았을 때 기본값|없다라는 것을 명시적으로 표현, 숫자로는 0|
+|`undefined + 10 = NaN`|`null + 10 = 10`|
+|`typeof undefined === undefined`|`typeof null === object`|
+
+
+## eqeq(동등 연산자, `==`) 줄이기
+
+> 엄격한 동등연산자(`===`)를 사용하자
+
+- **동등연산자**를 사용하면 암묵적인 형변환이 일어난다
+    - 위험하다.
+
+    ```js
+    '1' == 1 // true
+    1 == true // true
+    ```
+- **엄격한 동등연산자**를 사용하면 타입까지 비교한다.
+    ```js
+    '1' === 1 // false
+    1 === true // false
+    ```
+- 수동으로 형변환을 해서 비교하자.
+
+
+## `parseInt` 사용 시 진법 명시
+
+```js
+parseInt('9.9999', 10) // 9
+parseInt('1001', 2) // 9
+```
+
+`parseInt` 의 두번째 인자는 변환할 숫자의 진법을 전달할 수 있는데, 이를 명시해주는 것이 좋다.
+
+보통은 10진수이기를 기대하는데 10진수로의 변환이 기본값은 아니기 때문이다
+
+## 암묵적 형변환 vs 명시적 형변환
+
+|암묵적 형변환|명시적 형변환|
+|:-:|:-:|
+|`11 + '문자와 결합' // '11 문자와 결합'`|`String(11 + '문자와 결합')`|
+|`!!'문자열' // true`|`Boolean('문자열')`|
+|`!!'' // false`|`Boolean('')`|
+||`parseInt('9.9999', 10)`|
+
+## isNaN
+
+`is Not a Number`
+
+```js
+isNaN(123) // false(숫자가 숫자가 아니다.) => 숫자가 맞다
+```
+- 폴리필 ES2015 ~
+- `isNaN`: 느슨한 검사
+- `Number.isNaN` : 엄격한 검사
+```js
+Number.isNaN(123) // false
+```
+
+- - -
+
+# 경계 다루기
+
+## min - max
+
+- 경계 포함 여부가 애매함
+    - 이상, 초과 vs 이하, 미만
+- 경계 포함에 대한 컨벤션을 정의해야 함
+- 혹은 네이밍에 최소값과 최대값 포함여부를 포함한다.
+    - ex) `MIN_IN_NUMBER`(이상), `MIN_NUMBER_LIMIT`(초과)
+
+```js
+const MAX_AGE = 20
+
+// 20살을 포함하는지 안하는지 여부가 필요함
+function isAdult(age){
+    if (age >= 20){
+        return true;
+    }
+}
+```
+
+## begin - end
+
+- 예) DatePicker
+
+```js
+
+function reservationDate(beginDate, endDate){
+    // some code
+}
+
+reservationDate('YYYY-MM-DD', 'YYYY-MM-DD')
+```
+
+## first - last
+
+- 포함된 양 끝을 의미한다.
+- first 부터 last까지
+
+## prefix(접두사) - suffix(접미사)
+
+- 일종의 약속 -> 규칙을 만들자
+- 예)
+    - `$`: jQuery
+    - `use`로 시작하는 리액트 훅
+    - 폴더 네이밍 할 때: 여러 개를 관리하면 `-s` 접미사를 붙인다던지
+
+## 매개변수의 순서가 경계다.
+
+- 호출하는 함수의 네이밍과 인자의 순서의 연관성을 고려한다.
+- 매개 변수는 2개가 넘지 않도록 만든다.
+    - 많은 매개변수를 넘겨야 할때는 객체에 담아서 넘긴다.
+- 규칙적이지 않은 매개변수가 들어온다 => arguments / rest parameter를 고려해보자
+- 이미 만든 함수가 있다 => 랩핑하는 함수를 만든다.
+
+- - -
+
+# 분기 다루기
+
+## 값식문
+
+- 식은 값으로 귀결 될 수 있음(삼항연산자)
+- 문(if 문)
+- 즉시 실행 함수는 값을 리턴한다
+- 리액트의 JSX 내부에는 값과 식만 들어갈 수 있다. (문은 X)
+
+## 삼항연산자 다루기
+
+- 숏코딩 < **일관성**이 더 중요하다.
+- 삼항연산자는 3개의 피연산자를 취한다.
+- `조건 ? 참(값/식) : 거짓(값/식)`
+- 사람을 위해 코드를 작성하자.
+- 삼항연산자는 무언가에 값을 만들고 변수로 담아낼 때 사용하는 것이 좋음, 혹은 함수 내부에서 반환값을 다르게 할때 
+    ```js
+    // ...
+    const isAdult = age >= 20 ? true : false;
+
+    function alertMsg(isAdult){
+        return isAdult ? '입장이 가능합니다' : '입장이 불가능합니다';
+    }
+    ```
+
+```js
+function example() {
+    return condition1 ? value1
+        : condition2 ? value2
+        : condition3 ? value3
+        : value4;
+}
+
+function example() {
+    if (condition1) { return value1; }
+    else if (condition2) { return value2; }
+    else if (condition3) { return value3; }
+    else { return value4; }
+}
+
+function example() { // ⭐️ 추천
+    switch(condition) {
+        case condition1:
+            return value1;
+            break;
+        case condition2:
+            return value2;
+            break;
+        case condition3:
+            return value3;
+            break;
+        default:
+            return value4;
+            break;
+    }
+}
+```
+
+- 괄호와 개행 사용하기(가독성을 위해)
+    ```js
+    const example = condition1
+        ? (a === 0 ? 'zero' : 'positive')
+        : 'negative';
+    ```
+
+```js
+const welcomeMessage = (isLogin) => {
+    const name = isLogin ? getName() : '이름없음'; // nullable
+
+    return `안녕하세요 ${name}`;
+}
+```
+
+- 좋지 않은 케이스
+    - 삼항연산자의 두번째, 세번째 인자에서 함수가 실행되고 있다. (값이나 식이 아닌 **문**)
+    - alert 함수의 return 값은 void
+    - 차라리 `if-else`를 사용하자.
+    ```js
+    function alertMessage(isAdult){
+        isAdult 
+            ? alert('입장이 가능합니다.') // undefined
+            : alert('입장이 가능합니다.'); // undefined
+    }
+    ```
+
+## Truthy & Falsy
+
+|Truthy|Falsy|
+|:-:|:-:|
+|불리언을 기대하는 문맥에서 `true`로 평가되는 값|불리언 문맥에서 false로 평가되는 값|
+|Falsy로 정의된 값이 아니면 모두 Truthy로 평가됨||
+|`true`<br>`{}`<br>`[]`<br>`42`<br>`"0"`<br>`"false"`<br>`new Date()`<br>`-42`<br>`12n`<br>`3.14`<br>`-3.14`<br>`Infinity`<br>`-Infinity`|`false`<br>`null`<br>`undefined`<br>`0`<br>`-0`<br>`0n`<br>`NaN`<br>`""`|
+
+```diff
+function printName(name){
+-    if (name === undefined || name === null){
+-        return '사람이 없네요';
+-    }
++    if (!name){
++        return '사람이 없네요';
++    }
+}
+// ✅ 이렇게 쓰면 간단
+```
+
+## 단축평가 (short-circuit evaluation)
+
+```js
+true && true && '도달 O' // '도달 O'
+true && false && '도달 X' // false
+
+false || false || '도달 O' // '도달 O'
+true || true || '도달 X' // true => 첫번째 항이 참이니 그 뒤를 볼 필요가 없다.
+```
+
+**단축평가 사용**
+- 1 
+    ```diff
+    function fetchData() {
+    -    if (state.data) {
+    -        return state.data;
+    -    }
+    -    else {
+    -        return 'Fetching...';
+    -    }
+    +    return state.data || 'Fetching...';
+    }
+    ```
+- 2
+    ```diff
+    function favoriteDog(someDog){
+    -    let favoriteDog;
+    -    
+    -    if (someDog) {
+    -        favoriteDog = someDog;
+    -    } else {
+    -        favoriteDog = '냐옹';
+    -    }
+    -    return favoriteDog + '입니다';
+    +    return (someDog || '냐옹') + '입니다';
+    }
+
+    ```
+- 3
+    ```diff
+    const getActiveUserName = (user, isLogin) => {
+    -    if (isLogin) {
+    -        if (user) {
+    -            if (user.name) {
+    -                return user.name;
+    -            }
+    -            else {
+    -                return '이름없음';
+    -            }
+    -        }
+    -    }
+    +    if (isLogin && user) {
+    +        return user.name || '이름없음';
+    +    }
+    }
+    ```
+
+## else if 피하기
+
+> **else if 풀어보기**
+
+```js
+const x = 1;
+
+if (x >= 0) {
+    console.log('x는 0과 같거나 크다');
+}
+else if (x > 0) {
+    console.log('x는 0보다 크다');
+}
+
+// ↕️ 위 아래는 같은 코드
+
+if (x >= 0) {
+    console.log('x는 0과 같거나 크다');
+}
+else {
+    if (x > 0) {
+        console.log('x는 0보다 크다');
+    }
+}
+```
+
+- 너무 많은 `else if` 보다는 `switch` 사용하자!
+- `else if` 사용시엔 명확하게 조건을 분리하기
+
+## else 피하기
+
+- 대부분 단축 평가로 간단하게 표현할 수 있음
+- 아니면 `if` 문만 사용해도 되는 경우에는 굳이 `else`까지 명시해줄 필요 없다.
+
+## Early Return
+
+- 함수를 미리 종료
+- 사고하기 편하다. => 사람이 읽기 편하다.
+- 흐름이 명확해진다.
+- 하지만 수많은 early return 만드는 것도 좋은 방법은 아님.
+- 하나의 의존성이 많은 로직을 갖고 있을 땐 Early Return 으로 분리하면 코드가 간단해진다.
+
+### 예제 1) 로그인 로직
+
+```mermaid
+    graph TB;
+    A[로그인 여부 확인 - isLogin] --> B[토큰 존재 확인 - checkToken];
+    B --> C[기가입 유저 확인 - user.nickName];
+    C --> D[가입 - registerUser];
+    C --> E[로그인 성공];
+```
+
+```diff
+function loginService(isLogin, user){
+-    if (!isLogin){
+-        if (checkToken()){
+-            if (!user.nickName){
+-                return registerUser(user);
+-            }
+-            else {
+-                refreshToken();
+-
+-                return '로그인 성공';
+-            }
+-        } else {
+-            throw new Error('No Token');
+-        }
+-    }
++    if (isLogin) {
++        return; // Early Return
++    }
++
++    if (!checkToken()){
++        throw new Error('No Token');
++    }
++
++    if (!user.nickName){
++        return registerUser(user);
++    }
++
++    refreshToken();
++
++    return '로그인 성공';
+}
+```
+
+**한 단계 더 함수 추상화**
+
+```diff
++function login() {
++    refreshToken();
++
++    return '로그인 성공';
++}
+
+function loginService(isLogin, user){
+    if (isLogin) {
+        return; // Early Return
+    }
+
+    if (!checkToken()){
+        throw new Error('No Token');
+    }
+
+    if (!user.nickName){
+        return registerUser(user);
+    }
+-    refreshToken();
+
+-    return '로그인 성공';
++    login();
+}
+```
+
+### 예제 2) 실생활 예제
+```diff
+function 오늘하루(condition, weather, isJob) {
+-    if (condition === 'GOOD'){
+-        공부();
+-        게임();
+-        유튜브보기();
+-
+-        if (weather === 'GOOD'){
+-            운동();
+-            빨래();
+-        }
+-        if (isJob === 'GOOD'){
+-            야간업무();
+-            조기취침();
+-        }
+-    }
++    if (condition !== 'GOOD'){
++        return;
++    }
++    공부();
++    게임();
++    유튜브보기();
++
++    if (weather !== 'GOOD'){
++        return;
++    }
++    운동();
++    빨래();
++
++    if (isJob !== 'GOOD'){
++        return;
++    }
++        야간업무();
++        조기취침();
+}
+```
+
+## 부정 조건문 지양하기
+## Default Case 고려하기
+## 명시적인 연산자 사용 지향하기
+## Nullish 병합 연산자
+## 드모르간의 법칙
