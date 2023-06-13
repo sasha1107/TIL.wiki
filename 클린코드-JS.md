@@ -634,3 +634,26 @@ if (isValidUser && isValidUser) {
 +     console.log('로그인 실패');
 + }
 ```
+
+# 배열 다루기
+
+## 자바스크립트의 배열은 객체다
+
+```js
+const arr = [1,2,3]
+arr[3] = 'test'
+arr['property'] = 'string value'
+arr['obj'] = {}
+arr[{}] = [1,2,3]
+arr['func'] = function() {
+    return 'hello';
+}
+```
+<img width="434" alt="image" src="https://github.com/sasha1107/TIL/assets/78977003/f26ae8c7-2f7d-4aa7-8ead-7b0ca720f1a0">
+
+- 배열이 진짜 배열인지 확인하는 법
+```js
+const arr = [1,2,3]
+
+Array.isArray(arr); // true
+```
