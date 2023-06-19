@@ -657,3 +657,89 @@ const arr = [1,2,3]
 
 Array.isArray(arr); // true
 ```
+
+## Array.length
+
+자바스크립트의 Array.length 절대 배열의 길이를 보장해주지 못한다.
+배열의 길이보다 마지막 인덱스를 표출하는 것에 더 가깝다.
+
+```js
+const arr = [1, 2, 3]
+console.log(arr.length) // 3
+
+arr.length = 10
+console.log(arr.length) // 10
+console.log(arr) // [1, 2, 3, empty × 7]
+```
+
+```js
+const arr = [1, 2, 3]
+arr[3] = 4
+console.log(arr.length) // 4
+console.log(arr) // [1,2,3,4]
+
+arr[9] = 10
+console.log(arr) // [1, 2, 3, 4, empty × 5, 10]
+console.log(arr.length) // 10
+```
+
+## 배열 요소에 접근하기
+
+- 배열 구조 분해 할당
+- 암호에 접근하듯 [0], [1], .. 등등 인덱싱 사용 줄이기
+```diff
+function clickGroupButton() {
+-    const confirmButton = document.getElementsByTagName('button')[0]
+-    const cancelButton = document.getElementsByTagName('button')[1]
+-    const resetButton = document.getElementsByTagName('button')[2]
++    const [confirmButton, cancelButton, resetButton] = document.getElementsByTagName('button')
+}
+```
+
+## 유사 배열 객체
+
+- [`arguments`객체도 유사 배열 객체에 해당](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Functions/arguments)
+```js
+const arrayLikeOnject = {
+    0: 'HELLO',
+    1: 'WORLD',
+    length: 2,
+}
+
+const arr = Array.from(arrayLikeOnject)
+console.log(arr) // ['HELLO', 'WORLD']
+console.log(arr.length) // 2
+console.log(Array.isArray(arr)) // true
+console.log(Array.isArray(arrayLikeOnject)) // false
+```
+
+## 불변성
+
+1. 배열을 복사한다.
+2. 새로운 배열을 반환하는 메서드들을 활용한다.
+
+```js
+const originArray = ['123', '456', '789']
+
+const newArray = originArray
+
+originArray.push(10)
+originArray.push(11)
+originArray.push(12)
+originArray.unshift(0)
+
+console.log(newArray) // [0, '123', '456', '789', 10, 11, 12]
+```
+```js
+const originArray = ['123', '456', '789']
+
+const newArray = [...originArray]
+
+originArray.push(10)
+originArray.push(11)
+originArray.push(12)
+originArray.unshift(0)
+
+console.log(originArray) // [0, '123', '456', '789', 10, 11, 12]
+console.log(newArray) // ['123', '456', '789']
+```
