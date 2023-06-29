@@ -743,3 +743,274 @@ originArray.unshift(0)
 console.log(originArray) // [0, '123', '456', '789', 10, 11, 12]
 console.log(newArray) // ['123', '456', '789']
 ```
+
+## for문 배열 고차함수로 리팩토링
+
+```diff
+const price = ['2000', '1000', '3000', '5000', '4000'];
+
+function getWonPrice(priceList){
+-    let temp = [];
+-
+-    for (let i = 0; i < priceList.length; i++){
+-        temp.push(priceList[i] + '원');
+-    }
+-    return temp;
++    return priceList.map((price) => price + '원')
+}
+const result = getWonPrice(price) // ['2000원', '1000원', '3000원', '5000원', '4000원']
+```
+
+- 1000원 초과 리스트만 출력
+    ```js
+    function getWonPrice(priceList){
+        return priceList.filter((price) => price > 1000).map((price) => price + '원')
+    }
+    ```
+- 보다 명시적으로 표시
+    ```js
+    const suffixWon = (price) => price + '원'
+    const isOverOneThousand = (price) => price > 1000
+
+    fuction getWonPrice(priceList){
+        const isOverList = priceList.filter(isOverOneThousand)
+        return isOverList.map(suffixWon)
+    }
+    ```
+
+- 가격 순 정렬
+    ```diff
+    const suffixWon = (price) => price + '원'
+    const isOverOneThousand = (price) => price > 1000
+    +const ascendingList = (a,b) => a - b
+
+    fuction getWonPrice(priceList){
+        const isOverList = priceList.filter(isOverOneThousand)
+    +   const sortList = isOverList.sort(ascendingList)
+
+    -   return isOverList.map(suffixWon)
+    +   return sortList.map(suffixWon)
+    }
+    ```
+
+## 배열 메서드 체이닝
+이미 언어적인 스펙(자바스크립트)에서 정의된 내장 메서드가 표준이기 때문에 메서드를 사용하는 것이 명확하고 선언적일 수 있다.
+메서드 체이닝을 사용하면 더 명확한 파이프라인처럼 보인다. (자료구조의 `큐` 처럼 보일 수 있다.)
+
+```js
+const suffixWon = (price) => price + '원'
+const isOverOneThousand = (price) => price > 1000
+const ascendingList = (a,b) => a - b
+
+function getWonPrice(priceList) {
+    return priceList.filter(isOverOneThousand).sort(ascendingList).map(suffixWon);
+}
+```
+
+- 코드 포맷팅만 가독성 좋게 함
+    ```diff
+    const suffixWon = (price) => price + '원'
+    const isOverOneThousand = (price) => price > 1000
+    const ascendingList = (a,b) => a - b
+
+    function getWonPrice(priceList) {
+    -    return priceList.filter(isOverOneThousand).sort(ascendingList).map(suffixWon);
+    +    return priceList
+    +        .filter(isOverOneThousand)
+    +        .sort(ascendingList)
+    +        .map(suffixWon);
+    }
+    ```
+
+## map vs forEach
+
+||`map`|`forEach`|
+|:-:|:-:|:-:|
+|반환값|배열의 각 요소에 대해 실행한 callback의 결과를 모은 새로운 배열.|`undefined`|
+
+
+## continue,  break (배열의 흐름 조작하기)
+
+> 조기에 반복문을 종료하고 싶을 때.
+
+```js
+const orders = ['first', 'second', 'third']
+
+orders.forEach((order) => {
+    if (order === 'second'){
+        break; // Syntax Error ❌
+    }
+})
+```
+map, forEach, filter 등 **배열 메소드** 안에서 `continue` 나 `break` 문을 사용하면 `SyntaxError`가 발생한다.
+
+- 다음 방법으로 조기에 반복을 종료할 수 있다.
+    - 그냥 for 문 쓰기
+    - for...of, for...in 문 사용
+    - 배열 메서드를 잘 조작해서 흐름 제어하기
+        - `Array.prototype.every()`
+        - `Array.prototype.some()`
+        - `Array.prototype.find()`
+        - `Array.prototype.findIndex()`
+
+# 객체 다루기
+
+## Shorthand Properties & Concise Method
+- ES2015+
+
+```js
+const person = {
+    firstName: 'Soohyun',
+    lastName: 'King',
+    getFullName: function () {
+        return this.firstName + ' ' + this.lastName;
+    }
+}
+```
+
+```js
+const firstName = 'Soohyun'
+const lastName = 'King'
+
+const person = {
+    firstName,
+    lastName,
+    getFullName() {
+        return this.firstName + ' ' + this.lastName;
+    }
+}
+```
+
+## Computed Property Name
+객체의 key로 계산된 값을 사용할 수 있다.  => `[]` 대괄호 사용
+
+```jsx
+import { useState } from 'react'
+
+function App () {
+    const [value, setValue] = useState({
+        id: '',
+        password: ''
+    })
+    const handleChange = (e) => {
+        setValue({
+            [e.target.name]: e.target.vaue // ⬅️
+        })
+    }
+    return (
+    <>
+        <input value={value.id} onChange={handleChange} name='id'>
+        <input value={value.password} onChange={handleChange} name='password'>
+    </>
+    )
+}
+```
+
+## Lookup table
+
+key -- value 나열된 형태의 테이블
+- 자바스크립트의 Computed Property Name을 활용
+- 분기문을 줄일 수 있다. 
+```js
+function getUserType(type){
+    if (type === 'ADMIN'){
+        return '관리자'
+    } else if (type === 'INSTRUCTOR'){
+        return '강사'
+    } else if (type === 'STUDENT'){
+        return '학생'
+    } else {
+        return '해당없음'
+    }
+}
+```
+
+- if 문의 분기가 너무 늘어날 경우 switch 문 작성
+    - 하지만 케이스가 많아질 경우 케이스를 계속 추가해줘야 하는 것은 똑같다.
+    ```js
+    function getUserType(type){
+        switch (type) {
+            case 'ADMIN':
+                return '관리자'
+            case 'INSTRUCTOR':
+                return '강사'
+            case 'STUDENT':
+                return '학생'
+            default:
+                return '해당없음'
+        }
+    }
+    ```
+
+- Object Lookup Table 사용하기
+    ```js
+    function getUserType(type){
+        const USER_TYPE = {
+            ADMIN : '관리자',
+            INSTRUCTOR : '강사',
+            STUDENT : '학생'
+            UNDEFINED : '해당없음'
+        }
+        return USER_TYPE[type] || USER_TYPE[UNDEFINED];
+    }
+    ```
+
+- 바로 객체 리턴하는 형식(팩토리 함수)으로 작성할 수도 있다.
+    ```js
+    function getUserType(type){
+        return ({
+            ADMIN : '관리자',
+            INSTRUCTOR : '강사',
+            STUDENT : '학생'
+        }[type] ?? '해당없음'
+        )
+    }
+    ```
+
+- 상수는 따로 관리해주는 것이 좋다.
+    ```js
+    import USER_TYPE from './constants/..'
+
+    function getUserType(type){
+        return USER_TYPE[type] || USER_TYPE[UNDEFINED];
+    }
+    ```
+
+## 객체 구조 분해 할당
+
+```diff
+-function Person(name, age, location) {
++function Person({name, age, location}) {
+    this.name = name;
+    this.age = age;
+    this.location = location;
+}
+
+-const sasha = new Person('sasha', 24, 'korea')
++const sasha = new Person({ name: 'sasha', age: 24, location: 'korea'})
++const sasha = new Person({  age: 24, name: 'sasha', location: 'korea'}) // 순서가 달라도 됨
+```
+
+- 필수 인자 지정
+    ```js
+    function Person(name, { age, location }) {
+        this.name = name;
+        this.age = age || '-';
+        this.location = location | '-';
+    }
+
+    const sashaOptions = {
+        age: 24,
+        location: 'korea'
+    }
+    const sasha = new Person('sasha', sashaOptions)
+    ```
+
+- 배열의 요소들 간단하게 분리할 수 있다.
+    ```diff
+    const orders = ['first', 'second', 'third']
+
+    -const st = orders[0]
+    -const rd = orders[2]
+    +const { 0: st, 2: rd } = orders
+    ```
