@@ -1014,3 +1014,238 @@ function getUserType(type){
     -const rd = orders[2]
     +const { 0: st, 2: rd } = orders
     ```
+
+## `Object.freeze()`
+
+- 객체를 얼리다.
+- 원본이 그대로 유지
+- 프로퍼티를 수정하거나 새로운 프로퍼티를 추가할 수 없음
+
+```js
+const STATUS = Object.freeze({
+    PENDING: 'PENDING',
+    SUCCESS: 'SUCCESS',
+    FAIL: 'FAIL'
+})
+
+STATUS.PENDING = 'P2'
+
+console.log(STATUS) // { PENDING: 'PENDING', SUCCESS: 'SUCCESS', FAIL: 'FAIL' })
+```
+
+- 객체가 동결되었는지 확인 -> `Object.isFrozen()`
+```js
+Object.isFrozen(STATUS) // true
+Object.isFrozen(STATUS.PENDING) // true
+Object.isFrozen(STATUS.SUCCESS) // true
+Object.isFrozen(STATUS.FAIL) // true
+```
+
+- 근데 이런 형태라면?
+    - 깊은 복사를 하려면 중첩으로 deep freeze 해야 함
+        1. lodash
+        2. 직접 유틸함수 생성
+            ```js
+            // deepFreeze.js
+
+            function deepFreeze(targetObj) {
+                Object.keys(targetObj).forEach(key => {
+                    if (/*객체가 맞다면*/) {
+                        deepFreeze(targetObj[key])
+                    }
+                })
+                return Object.freeze(targetObj)
+            }
+            ```
+
+```js
+const STATUS = Object.freeze({
+    PENDING: 'PENDING',
+    SUCCESS: 'SUCCESS',
+    FAIL: 'FAIL',
+    OPTIONS : {
+        GREEN: 'GREEN',
+        RED: 'RED'
+    }
+})
+
+Object.isFrozen(STATUS.OPTIONS) // false
+Object.isFrozen(STATUS.OPTIONS.GREEN) // true
+
+STATUS.OPTIONS.GREEN = 'G'
+STATUS.OPTIONS.YELLOW = 'Y'
+
+console.log(STATUS.OPTIONS) // { GREEN: 'G', RED: 'RED', YELLOW: 'Y' }
+```
+
+## Prototype 조작 지양하기
+
+- 이미 JS에 존재하는 Prototype을 건드는 것은 위험하다
+- 혼란
+- 이유
+    1. 이미 자바스크립트 발전 -> class
+        - class 없을 땐 생성자 함수를 사용했어야 함
+    2. JS 빌트인 객체를 건들지 말자
+        - 몽키패칭 언어 -> 런타임에 동작되는 것들을 모조리 바꿀 수 있다. -> 위험
+- 해결 방법
+     - **직접 만들어서 모듈화** => 배포(선택)
+        - 프로토타입에 의존하지 않아도 됨
+- 생성자 함수
+```js
+function Car(name, brand) {
+    this.name = name;
+    this.brand = brand;
+}
+
+Car.prototype.sayName = function() {
+    return this.brand + '-' + this.name;
+}
+```
+
+- class
+```js
+class Car {
+    constructor(name, brand) {
+        this.name = name;
+        this.brand = brand;
+    }
+
+    sayName() {
+        return this.brand + '-' + this.name;
+    }
+}
+const casper = new Car('캐스퍼', '현대')
+```
+
+## hasOwnProperty
+
+- 객체가 특정 프로퍼티를 가졌느냐
+
+```js
+const person = {
+    name: 'soohuyun'
+}
+person.hasOwnProperty('name') // true
+person.hasOwnProperty('age') // false
+```
+
+> 자바스크립트는 객체의 프로퍼티 명칭으로서 hasOwnProperty를 보호하지 않습니다. 그러므로, 이 명칭을 사용하는 프로퍼티를 가지는 객체가 존재하려면, 올바른 결과들을 얻기 위해서는 외부 hasOwnProperty 를 사용해야합니다.
+
+```js
+var foo = {
+  hasOwnProperty: function() {
+    return false;
+  },
+  bar: 'Here be dragons'
+};
+
+foo.hasOwnProperty('bar'); // always returns false
+
+// Use another Object's hasOwnProperty and call it with 'this' set to foo
+({}).hasOwnProperty.call(foo, 'bar'); // true
+
+// It's also possible to use the hasOwnProperty property from the Object prototype for this purpose
+Object.prototype.hasOwnProperty.call(foo, 'bar'); // true
+
+```
+
+## 직접 접근 지양하기
+
+```diff
+const model = {
+    isLogin: false,
+    isValidToken: false
+}
+
+// model에 대신 접근
++function setLogin(bool) {
++    model.isLogin = bool
++}
+
+// model에 대신 접근
++function setValidToken(bool) {
++    model.isValidToken = bool
++}
+
+function login() {
+-    model.isLogin = true; // 직접 접근
+-    model.isValidToken: true; // 직접 접근
++    setLogin(true) // 직접 접근 X
++    setValidToken(true) // 직접 접근 X
+}
+function logout() {
+-    model.isLogin = false; // 직접 접근
+-    model.isValidToken: false; // 직접 접근
++   setLogin(false) // 직접 접근 X
++   setValidToken(false) // 직접 접근 X
+}
+
+someElement.addEventListener('click', login)
+```
+
+- model 직접 접근 지양
+- model에 접근하는 것을 함수에 위임하고 추상화
+- model이 어디서 어떻게 변하는지도 쉽게 추적
+- 예측 가능한 코드를 작성해서 동작이 예측 가능한 앱 -> 디버깅을 빠르게 할 수 있다.
+- flux 아키텍처
+    - 리덕스
+    - action => reducer => state 변화
+
+
+## Optional Chaining
+
+```js
+const response = {
+    data: {
+        userList: [
+            {
+                name: 'soohyun',
+                info: {
+                    tel: '01012345678',
+                    email: 'soohyun@naver.com'
+                }
+            
+            }
+        ]
+    }
+}
+console.log(response.data.userList[0].info.tel) //  서버에서 데이터 가져올 때 userList 없으면 치명적인 에러
+```
+
+```js
+function getUserEmailByIndex(userIndex) {
+    if (response.data.userList){
+        return response.data.userList[userIndex].info.tel
+    }
+}
+```
+
+- 그런데 response 에 data도 안 들어온다면?
+```js
+function getUserEmailByIndex(userIndex) {
+    if (response.data){
+        if (response.data.userList){
+            if (response.data.userList[userIndex]) {
+                return response.data.userList[userIndex].info.tel
+            }
+        }
+    }
+}
+```
+- 1차 개선
+```js
+function getUserEmailByIndex(userIndex) {
+    if (response.data && response.data.userList && response.data.userList[userIndex]){
+        return response.data.userList[userIndex].info.tel
+    }
+}
+```
+- Optional Chaining 으로 2차 개선
+```js
+function getUserEmailByIndex(userIndex) {
+    if (response?.data?.userList?[userIndex]?.info?.email){
+        return response.data.userList[userIndex].info.tel
+    }
+    return 'Error'
+}
+```
