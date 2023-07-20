@@ -65,7 +65,7 @@
     
     • Selector는 전역 상태 값을 기반으로 어떤 계산을 통해 파생된 상태(derived state)를 반환하는 `순수함수`입니다.
     
-        ![Untitled 2](https://github.com/sasha1107/TIL/assets/78977003/7f9f2d76-5744-4983-845f-c598e1f285cf)
+    ![Untitled 2](https://github.com/sasha1107/TIL/assets/78977003/7f9f2d76-5744-4983-845f-c598e1f285cf)
 
 # Map & WeakMap
 
