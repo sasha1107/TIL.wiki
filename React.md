@@ -1,16 +1,232 @@
-# useState
+# Life Cycle Method
+## Class 컴포넌트 VS Function 컴포넌트 장단점 비교
+### 클래스 컴포넌트
+|장점|단점|
+|:-:|:-:|
+|리액트의 기능을 풀로 사용할 수 있다.|클래스 문법을 알아야 한다.|
+
+
+### 함수 컴포넌트
+|장점|단점|
+|:-:|:-:|
+|함수 문법만 알면 사용 가능|기능이 부족했다.<br>(컴포넌트 내부의 state를 만들어 사용하는 것, 컴포넌트 생성 소멸에 대한 이벤트인 라이프사이클 api를 사용할 수 없었다)<br>=>상위 컴포넌트가 시키는 일만 처리하는 단순한 컴포넌트에만 사용됐다.<br>=> 최신 리액트에 훅이라는 개념이 도입<br>=> 덕분에 함수 방식에서도 내부적으로 상태를 다룰 수 있게 되었고 컴포넌트의 라이프 사이클에 따라서 해야할 작업을 정의할 수 있게 되었다.|
+
+## Props 전달하기
+### App.jsx
+```jsx
+function App() {
+    return (
+        <div className="App">
+            <FuncComp initNumber={2} />
+            <ClassComp initNumber={2} />
+        </div>
+    );
+}
+```
+
+### 클래스 컴포넌트
+```jsx
+import React from "react";
+
+class ClassComp extends React.Component {
+    render() {
+        return (
+            <div className="container">
+                <h2>Class Style Component</h2>
+                <p>Number: {this.props.initNumber}</p>
+            </div>
+        );
+    }
+}
+export default ClassComp;
+```
+
+### 함수 컴포넌트
+```jsx
+import React from "react";
+
+export default function FuncComp(props) {
+    return (
+        <div className="container">
+            <h2>Function Style Component</h2>
+            <p>Number: {props.initNumber}</p>
+        </div>
+    );
+}
+```
+
+## state 사용하기
+### 클래스 컴포넌트
+- state의 값이 바뀌면 render 메소드가 호출
+```jsx
+import React from "react";
+
+class ClassComp extends React.Component {
+    state = {
+        number: this.props.initNumber,
+    };
+    render() {
+        return (
+            <div className="container">
+                <h2>Class Style Component</h2>
+                <p>Number: {this.state.number}</p>
+                <input
+                    type="button"
+                    value="random"
+                    onClick={function () {
+                        this.setState({ number: Math.random() });
+                    }.bind(this)}
+                />
+            </div>
+        );
+    }
+}
+export default ClassComp;
+```
+### 함수 컴포넌트
+
+- `useState` 훅 사용
+```jsx
+import React, { useState } from "react";
+
+export default function FuncComp(props) {
+    const [number, setNumber] = useState(props.initNumber);
+    return (
+        <div className="container">
+            <h2>Function Style Component</h2>
+            <p>Number: {number}</p>
+            <input
+                type="button"
+                value="random"
+                onClick={() => setNumber(Math.random())}
+            />
+        </div>
+    );
+}
+```
+
+## Life Cycle
+
+### 클래스 컴포넌트의 Life Cycle
+![https://miro.medium.com/max/1400/1*6X_7HKFdQoh9eXqWgwQuvQ.png](https://miro.medium.com/max/1400/1*6X_7HKFdQoh9eXqWgwQuvQ.png)
+
+- 출처 : [Enlear Academy](https://enlear.academy/a-deep-dive-into-react-lifecycle-methods-41e6acfd635a)
+#### 마운트 됐을 때
+([실행 페이지](https://sasha1107.github.io/react-class/)의 console.log 참조)
+
+`class => componentWillMount 실행`
+
+`class => render 실행`
+
+`class => componentDidMount 실행`
+
+#### random 버튼 클릭하여 업데이트(state 변화)
+![image](https://user-images.githubusercontent.com/78977003/224904188-041d7a0b-f6bf-44d7-8f0d-6f12e4de7a38.png)
+
+
+`class => shouldComponentUpdate`
+
+`class => componentWillUpdate`
+
+`class => render 실행`
+
+`class => componentDidUpdate`
+
+### 함수 컴포넌트
+#### 마운트 됐을 때
+
+`func => render1`
+
+`func => useEffect(componentDidMount & componentDidUpdate)`
+
+#### random 버튼 클릭하여 업데이트(state 변화)
+![image](https://user-images.githubusercontent.com/78977003/224910222-b2298eb7-f3b7-4a3c-97d2-289672f0a4de.png)
+
+`func => render2`
+
+`func => useEffect(componentDidMount & componentDidUpdate)`
+
+#### random 버튼 클릭하여 업데이트(state 변화) + cleanup
+![image](https://user-images.githubusercontent.com/78977003/224910222-b2298eb7-f3b7-4a3c-97d2-289672f0a4de.png)
+
+`func => render2`
+
+`func => useEffect return`⭐️
+
+`func => useEffect(componentDidMount & componentDidUpdate)`
+
+## useEffect
+- 여기서 effect는 side effect
+- 리액트 컴포넌트의 main effect
+    - 컴포넌트에서 리턴되는 결과를 화면에 그려주는 것
+- 리액트 컴포넌트의 side effect
+    - 컴포넌트가 화면에 렌더링이 끝난 다음에 어떤 정보를 fetch/axios 등을 통해서 가져와서 나중에 내용을 변경 시키는 등의 네트워크 통신을 함으로써 
+    - 컴퍼넌트 자체 렌더링과는 상관없는 뭔가 저 멀리 있는것을 약간 예외적으로 바꾼다.
+- clean-up
+    - useEffect에서 parameter로 넣은 함수의 return 함수 
+    - Component의 unmount이전 / update직전에 어떠한 작업을 수행하고 싶다면 Clean-up 함수를 반환해 주어야 한다.
+    - clean-up함수를 사용하게되면, 작동 순서는 
+    > re-render -> 이전 effect clean-up -> effect로 실행이 된다.
+
+## 레거시 메소드
+라이프 사이클 메서드 중 일부가 안전하지 않은 코딩 관행을 조장하는 경향이 있다.
+- `componentWillMount`
+- `componentWillReceiveProps`
+- `componentWillUpdate`
+
+사용 시 다음과 같은 warning 이 나타난다. 
+![image](https://user-images.githubusercontent.com/78977003/224914074-6ea76274-db07-43e2-a394-8610183b37a1.png)
+
+### React 버전 별 마이그레이션 현황
+- **16.3**
+    - `UNSAFE_` 접두사를 추가(여기서 "unsafe"는 보안을 의미하는 것이 아니라 이러한 수명 주기를 사용하는 코드가 특히 비동기 렌더링이 활성화되면 향후 버전의 React에서 버그가 발생할 가능성이 더 높다는 것을 의미합니다.)
+    - `UNSAFE_componentWillMount`, `UNSAFE_componentWillReceiveProps`, `UNSAFE_componentWillUpdate`
+    - 접두사 유무와 관계 없이 작동
+- **향후 16.x 릴리스**
+    - `componentWillMount`, `componentWillReceiveProps`, `componentWillUpdate` 에 대한 지원 중단 경고를 활성화
+    - 접두사 유무와 관계 없이 작동하지만 DEV 모드 경고를 기록
+- **17.0**
+    - `componentWillMount`, `componentWillReceiveProps`, `componentWillUpdate`을 제거
+    - 이 시점부터는 새로운 `UNSAFE_ + 라이프 사이클 메서드이름` 만 작동
+
+> 이러한 구성 요소를 마이그레이션하거나 테스트할 시간이 없다면 이름을 자동으로 바꾸는 ["codemod" 스크립트를 실행하는 것이 좋습니다.](https://medium.com/@cpojer/effective-javascript-codemods-5a6686bb46fb)
+```sh
+cd your_project
+npx react-codemod rename-unsafe-lifecycles
+```
+
+> 마이그레이션 내용([`0fd40e7`](https://github.com/sasha1107/react-class/commit/0fd40e7c2575342e60ec7509e37aa23310d5578a))
+
+## React 16.3에 도입된 새로운 Life Cycle API
+### `getDerivedStateFromProps`
+- props 로 받아온 것을 state 에 넣어주고 싶을 때 사용
+- 구성 요소가 인스턴스화된 후와 다시 렌더링되기 전에 호출
+- 다른 생명주기 메서드와는 달리 앞에 `static` 을 필요로 하고, 이 안에서는 `this`를 조회 할 수 없습니다.
+- 여기서 특정 객체를 반환하게 되면 해당 객체 안에 있는 내용들이 컴포넌트의 state 로 설정됨. 반면 null 을 반환하게 되면 아무 일도 발생하지 않음.
+- 이 메서드는 컴포넌트가 처음 렌더링 되기 전에도 호출 되고, 그 이후 리렌더링 되기 전에도 매번 실행
+
+### `getSnapshotBeforeUpdate`
+- 컴포넌트에 변화가 일어나기 직전의 DOM 상태를 가져와서 특정 값을 반환하면 그 다음 발생하게 되는 `componentDidUpdate` 함수에서 받아와서 사용을 할 수 있다.
+- DOM 에 변화가 반영되기 직전에 DOM 의 속성을 확인하고 싶을 때 사용
+- 함수형 컴포넌트 + Hooks 를 사용 할 때에는 이 `getSnapshotBeforeUpdate` 를 대체 할 수 있는 기능이 아직 없다.
+
+- - -
+
+# Hooks
+
+## useState
 - state에 변화가 생기면 알아서 리렌더링
 
-# useEffect
+## useEffect
 - 리액트 컴포넌트의 main effect
     - 컴포넌트에서 리턴되는 결과를 화면에 그려주는 것
 - 리액트 컴포넌트의 side effect
 - 컴포넌트가 화면에 렌더링이 끝난 다음에 어떤 정보를 fetch/axios 등을 통해서 가져와서 나중에 내용을 변경 시키는 등의 네트워크 통신을 함으로써 컴포넌트 자체 렌더링과는 상관없는 뭔가 저 멀리 있는것을 약간 예외적으로 바꾼다.
 
 
-## useEffect와 의존성 배열
+### useEffect와 의존성 배열
 
-### 의존성 배열을 전달하지 않음
+#### 의존성 배열을 전달하지 않음
 ```js
 useEffect(() => {
     // 작업 내용 (콜백 함수 작성)   
@@ -19,7 +235,7 @@ useEffect(() => {
 - `componentDidMount` 와 `componentDidUpdate` 를 합친 것처럼 동작
 - 처음 렌더링 된 직후에 첫 번째 함수 인자인 콜백함수가 실행되고, props를 받거나 상태가 변경되면 컴포넌트의 리렌더링이 발생해 콜백함수가 실행
 
-### 빈 배열
+#### 빈 배열
 ```js
 useEffect(()=> {
   //작업 내용 (Callback 함수 작성)
@@ -28,7 +244,7 @@ useEffect(()=> {
 - `componentDidMount`처럼 동작
 - 마운트되고 첫 렌더링이 끝난 직후에만 첫 번째 인자인 함수가 실행
 
-### 배열에 상태나 속성을 지정
+#### 배열에 상태나 속성을 지정
 ```js
 useEffect(()=> {
 	//작업 내용 (Callback 함수 작성)
@@ -38,7 +254,7 @@ useEffect(()=> {
 - 처음 렌더링 된 직후(`componentDidMount`)에도 첫번째 함수 인자인 콜백함수가 실행되고, 이 배열에 들어있는 어떤 값에 변경이 생겼을 때(`componentDidUpdate`)도 첫 번째 인자인 콜백함수가 실행
 -  -> 즉, 의존성 배열에 지정한 요소를 관찰하다가 해당 요소의 리렌더링이 발생하는 경우 콜백함수가 실행 
 
-## clean-up function
+### clean-up function
 - `componentWillUnmount를 useEffect 훅으로 표현한 것
 - 컴포넌트가 언마운트 될 때 이 반환된 함수를 실행
 - useEffect에서 parameter로 넣은 함수의 return 함수 
@@ -47,13 +263,13 @@ useEffect(()=> {
     > re-render -> 이전 effect clean-up -> effect로 실행이 된다.
 
 
-# useContext
+## useContext
 
-## props drilling
+### props drilling
 props가 필요한 자식 컴포넌트가 아니더라도, 그 아래 자식 컴포넌트에게 전달하기 위해 props를 전달해야 하는 불필요하고 반복적인 작업
 -> 전역적으로 context로 데이터를 관리하자!
 
-## context API
+### context API
 - 데이터를 전달해주고 싶은 컨텍스트를 `Context.Provider`로 감싸준다,
 - 데이터를 전달받고 싶은 위치에서 `Context.Consumer`를 사용하여 데이터를 받는다. 
 
@@ -95,7 +311,7 @@ export const MenuContext = createContext(null);
 
 아래 예제처럼 데이터를 사용할 하위 컴포넌트에서 `MenuContext.Consumer` 태그로 감싸주어 사용해주어야 합니다.
 
-## useContext
+### useContext
 **Context.jsx**
 
 ```jsx
@@ -119,7 +335,7 @@ export default function Customer1() {
 }
 ```
 
-# useReducer
+## useReducer
 
 <table>
 <thead>
@@ -139,7 +355,7 @@ export default function Customer1() {
 </tbody>
 </table>
 
-## useReducer 기본 구조
+### useReducer 기본 구조
 
 ```js
 const [state, dispatch] = useReducer(reducer, initialArg, init);
@@ -156,7 +372,7 @@ const [state, dispatch] = useReducer(reducer, initialArg, init);
 - `initialArg` : state의 기본값
 - `init` : 초기함수 전달 (선택사항)
 
-## useReducer 사용법
+### useReducer 사용법
 #### useReducer 사용 X
 
 ```jsx
@@ -193,7 +409,7 @@ function App() {
 
 export default App;
 ```
-### useReducer 사용
+#### useReducer 사용
 ```jsx
 import { useReducer } from "react";
 
@@ -236,14 +452,14 @@ function App() {
 export default App;
 ```
 
-# useMemo
+## useMemo
 - 컴포넌트 성능 최적화를 위해 사용
 - memoization으로 수행한 연산의 결과값을 기억함으로써 불필요한 계산 최소화, 리렌더링 방지
 
-## Memoization
+### Memoization
 - 연산의 결과값을 메모리에 저장해두고, 이전 렌더링에서 계산한 값과 현재 렌더링에서의 결과가 같은 경우, 중복 연산을 할 필요 없이 저장해둔 값을 재사용할 수 있으므로 성능을 최적화할 수 있다.
 
-## useMemo의 구조
+### useMemo의 구조
 ```jsx
 // 빈 배열이 들어간 경우
 const result = useMemo(() => calc(a, b), []);     
@@ -258,7 +474,7 @@ const result = useMemo(() => calc(a, b), [item]);
         - 의존성 배열의 전달 값이 변경될 때만 콜백 함수가 실행
         - 렌더링 과정에서 배열 안의 요소 item의 값이 변경되었는지를 확인 -> 값이 변경된 경우에만 콜백함수 동작
 
-## useMemo VS useEffect
+### useMemo VS useEffect
 <table>
 <thead>
     <tr align="center">
@@ -277,12 +493,12 @@ const result = useMemo(() => calc(a, b), [item]);
 </tbody>
 </table>
 
-# useCallback
+## useCallback
 - 성능 최적화를 위해 사용되는 훅
 - 불필요한 리렌더링을 방지하기 위해 특정 함수를 새로 만들지 않고 재사용하고 싶을 때 사용
 - useMemo에서 값이 아닌 함수를 사용할 때의 편의성을 증진시킨 Hook
 
-## useMemo VS useCallback
+### useMemo VS useCallback
 
 <table>
 <thead>
@@ -306,7 +522,7 @@ const result = useMemo(() => calc(a, b), [item]);
 </tbody>
 </table>
 
-## 기본 구조
+### 기본 구조
 
 ```js
 const memoizedCallback = useCallback(() => {doSomething(a, b)},[a, b]);
@@ -318,15 +534,15 @@ const memoizedCallback = useCallback(() => {doSomething(a, b)},[a, b]);
 - 두 번째 인자 : 의존성 배열
 
 
-# useRef
+## useRef
 - 순수 자바스크립트 객체를 생성하는 훅
 - `{ current: initialValue }` 의 형태로 반환이 되기 때문에 `ref.current` 의 형태로 값의 접근이 가능
 
-## useRef의 사용 목적
+### useRef의 사용 목적
 > 1. 특정 DOM에 접근하여 제어해야 할 경우
 > 2. 렌더링과 관계없이 값을 변경하고 싶을 경우
 
-### 1. 특정 DOM에 접근하여 제어해야 할 경우
+#### 1. 특정 DOM에 접근하여 제어해야 할 경우
 리액트의 경우 `querySelector`, `getElementById` 등을 통해 직접 DOM을 조작하는 것을 권장하지 X
 
 그럼에도 불구하고 스크롤바 위치를 파악해야 할 경우나 input 요소에 자동 포커스를 설정해주는 등 직접 DOM을 조작해야 하는 예외적 상황이 있다. => 이 때 `useRef` 사용
@@ -362,7 +578,7 @@ function App() {
 export default App;
 ```
 
-### 2. 렌더링과 관계없이 값을 변경하고 싶을 경우
+#### 2. 렌더링과 관계없이 값을 변경하고 싶을 경우
 
 `useRef`는 `.current`의 값이 변경되어도 컴포넌트 리렌더링을 발생시키지 않고, 렌더링을 할 때 동일한 ref 객체를 제공
 
@@ -370,7 +586,7 @@ export default App;
 
 -> 컴포넌트 값의 변경은 관리해야 하지만 리렌더링을 발생시킬 필요는 없을 때 활용 
 
-## useRef VS useState
+### useRef VS useState
 <table>
 <thead>
     <tr align="center">
@@ -395,7 +611,7 @@ export default App;
 </tbody>
 </table>
 
-
+- - -
 # 커스텀 훅
 
 ## useTitle
