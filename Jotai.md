@@ -1,13 +1,13 @@
 # 상태 관리 툴이 필요한 이유
 
-!https://velog.velcdn.com/images/sasha1107/post/2fcf6fa4-667b-4fd1-948b-cb56688e6145/image.png
+<img width="1000" alt="image" src="https://github.com/sasha1107/TIL/assets/78977003/0fb787cb-ab31-4c80-924a-fe283a83eaf3">
 
-<aside>
-🪛 Props Drilling 이란 props 를 하위 컴포넌트로 전달하는 과정에서 몇개의 컴포넌트를 뚫고 들어가는 형태를 의미한다.
-props로 전달하는 컴포넌트 수가 적으면 크게 문제가 되지 않지만, 많은 컴포넌트들을 뚫고 state를 전달해야 한다면 그 props를 추적하기 어려워진다.
-redux, recoil 등의 전역 상태 관리 라이브러리를 사용하여 이와 같은 props drilling을 방지할 수 있다.
+<br><br>
 
-</aside>
+> 🪛 Props Drilling 이란 props 를 하위 컴포넌트로 전달하는 과정에서 몇개의 컴포넌트를 뚫고 들어가는 형태를 의미한다. <br>
+> props로 전달하는 컴포넌트 수가 적으면 크게 문제가 되지 않지만, 많은 컴포넌트들을 뚫고 state를 전달해야 한다면 그 props를 추적하기 어려워진다.<br>
+> redux, recoil 등의 전역 상태 관리 라이브러리를 사용하여 이와 같은 props drilling을 방지할 수 있다.
+
 
 # Context API는 왜 안쓰나요
 
@@ -25,15 +25,12 @@ redux, recoil 등의 전역 상태 관리 라이브러리를 사용하여 이와
 
 # 상태 관리 패턴
 
-![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/dbd8ce70-5f26-4dba-88f0-b936730fd5db/Untitled.png)
+![Untitled](https://github.com/sasha1107/TIL/assets/78977003/d8c89a2d-8634-4459-8c2f-6b9ca349b6a1)
 
 ## Flux (Redux, Zustand)
 
-<aside>
-<img src="/icons/aquarius_gray.svg" alt="/icons/aquarius_gray.svg" width="40px" /> **Store라는 상태 저장소**를 기반으로, **Action 타입을 Reducer에 전달하면 해당 타입에 맞는 동작에 따라 상태값을 갱신**
-컴포넌트는 **Selector**를 사용해 Store에서 **필요한 상태값을 구독(subscribing)**하는 형태
-
-</aside>
+> **Store라는 상태 저장소**를 기반으로, **Action 타입을 Reducer에 전달하면 해당 타입에 맞는 동작에 따라 상태값을 갱신**<br>
+> 컴포넌트는 **Selector**를 사용해 Store에서 필요한 상태값을 구독(subscribing)하는 형태
 
 - `장점` : 단방향 데이터 구조 → 예측 가능한 상태 관리
 - `단점` : 많은 보일러플레이트 코드
@@ -54,14 +51,9 @@ redux, recoil 등의 전역 상태 관리 라이브러리를 사용하여 이와
 
 ## Atomic (Recoil, Jotai)
 
-<aside>
-⛳ React의 state와 비슷하게, **컴포넌트 트리 안에 상태들이 존재**하며 이들이 **상향식(bottom-up)으로 수집 및 공유**되는 패턴이다.
-
-상태들은 **atom이라고 불리는 객체에서 설정**하며, 값의 참조와 조작은 React.useState와 유사하게 [state, setState] 튜플로 수행한다.
-
-Store에서 하향식(top-down)으로 관리되던 기존 패턴과 매우 다르기에, 다른 라이브러리보단 React의 Hooks 및 Context API와 많이 비교된다.
-
-</aside>
+> ⛳ React의 state와 비슷하게, **컴포넌트 트리 안에 상태들이 존재**하며 이들이 **상향식(bottom-up)으로 수집 및 공유**되는 패턴이다.<br>
+> 상태들은 **atom이라고 불리는 객체에서 설정**하며, 값의 참조와 조작은 React.useState와 유사하게 [state, setState] 튜플로 수행한다.<br>
+> Store에서 하향식(top-down)으로 관리되던 기존 패턴과 매우 다르기에, 다른 라이브러리보단 React의 Hooks 및 Context API와 많이 비교된다.
 
 마지막으로, jotai와 recoil 같은 Atomic 접근 방식은 React에서 사용되는 state와 비슷하게 리액트 트리 안에서 상태를 저장하고 관리하는 방법이다. 나도 jotai에 대해 찾아보면서 `context`와 비슷하다고 느꼈었는데, 실제로 다른 상태 관리 라이브러리들보다는 `context`나 `useState`와 비교되는 경우가 더 많다.
 
@@ -69,12 +61,11 @@ Store에서 하향식(top-down)으로 관리되던 기존 패턴과 매우 다�
     - 하나의 전역 상태
     - 어느 하나의 컴포넌트에 묶여있지 않고, 모든 컴포넌트에서 접근 가능한 하나의 그래프
     
-    ![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/1105db89-c030-48ef-907c-47b395d75e22/Untitled.png)
+        ![Untitled 1](https://github.com/sasha1107/TIL/assets/78977003/5f552605-af46-4173-abd7-1372e68ebdeb)
     
     • Selector는 전역 상태 값을 기반으로 어떤 계산을 통해 파생된 상태(derived state)를 반환하는 `순수함수`입니다.
     
-    ![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/751aa5b1-ab08-4f7b-990f-6c34ce1d09cf/Untitled.png)
-    
+        ![Untitled 2](https://github.com/sasha1107/TIL/assets/78977003/7f9f2d76-5744-4983-845f-c598e1f285cf)
 
 # Map & WeakMap
 
@@ -86,7 +77,7 @@ map의 key에는 string, number, boolean, object등 다양한 자료형이 사�
 
 ### 객체를 키로 사용하는 경우
 
-```jsx
+```js
 const map = new Map();
 
 const chris = {
@@ -110,12 +101,12 @@ for(let obj of map.keys()){
 
 일반적으로 객체가 아래와 같이 참조를 잃는 경우
 
-```jsx
+```js
 let sam = { name: "Sam" }
 sam = null;
 ```
 
-{ name: "Sam" } 에는 더이상 접근할 수 있는 방법이 없어
+`{ name: "Sam" }` 에는 더이상 접근할 수 있는 방법이 없어
 
 자바스크립트 엔진의 가비지 컬렉션에 의해 메모리에서 삭제됩니다
 
@@ -123,7 +114,7 @@ sam = null;
 
 map을 순회하며 출력해보면
 
-```jsx
+```js
 const map = new Map();
 
 const chris = {
@@ -147,7 +138,7 @@ for(let obj of map.keys()){
 // {name: "Marry"}
 ```
 
-데이터 { name: "Chris" } 는 여전히 살아있습니다.
+데이터 `{ name: "Chris" }` 는 여전히 살아있습니다.
 
 객체는 참조가 끊어졌지만 이전에 map의 key로 사용되면서
 
@@ -173,7 +164,7 @@ key로 사용되는 객체가 참조를 잃는경우
 
 (weak. 약하게 참조)
 
-```jsx
+```js
 let map = new WeakMap();
 
 let chris = {
@@ -208,17 +199,18 @@ graph LR;
 
 ## Atom 생성
 
-!https://velog.velcdn.com/images/sasha1107/post/6ce4b341-b557-4c3c-b6b9-b6b1aebcff47/image.png
+<img width="1000" alt="image" src="https://github.com/sasha1107/TIL/assets/78977003/4d723c04-1c25-4a4d-a07e-ac6160af8e91">
+
 
 ### Primitive Atom
 
-!https://velog.velcdn.com/images/sasha1107/post/9e4bdb5c-422b-4b13-8460-858d44d1282f/image.png
+![primitive](https://github.com/sasha1107/TIL/assets/78977003/ff2afcae-5249-43c6-b78f-2142a3d9afbd)
 
 ```jsx
 const primitiveAtom = atom(initialValue) // initialValue : atom 값이 변경될 때까지 atom이 반환할 초기값
 ```
 
-- boolean, number, string, object, array, set, map 등 모든 타입이 될 수 있다.
+- `boolean`, `number`, `string`, `object`, `array`, `set`, `map` 등 모든 타입이 될 수 있다.
 - 항상 writable
 - 예시
     
@@ -259,9 +251,8 @@ const primitiveAtom = atom(initialValue) // initialValue : atom 값이 변경될
 - **Signiture**
     - Read-Write atom
         
-        !https://velog.velcdn.com/images/sasha1107/post/4ef625de-906e-40c4-bf16-edfab3d3a466/image.png
-        
-    
+        ![read-write](https://github.com/sasha1107/TIL/assets/78977003/04611d1a-15b4-4283-836a-b7d11aeef966)
+
     ```jsx
     const derivedAtomWithReadWrite = atom(read, write)
     ```
@@ -271,9 +262,8 @@ const primitiveAtom = atom(initialValue) // initialValue : atom 값이 변경될
             - `set`: atom config와 new value를 받은 다음 Provider의 atom 값을 업데이트하는 함수
             - `update`: `useAtom()[1]`이 반환한 업데이트 함수가 인자로 받은 임의의 값
     - Read-only atom
-        
-        !https://velog.velcdn.com/images/sasha1107/post/03919417-1425-4d72-b3c5-0e8c6c241947/image.png
-        
+       
+        ![readonly](https://github.com/sasha1107/TIL/assets/78977003/fdd9a09d-08f3-41e8-a98e-903d4700fb29)
     
     ```jsx
     const derivedAtomWithRead = atom(read)
@@ -283,9 +273,8 @@ const primitiveAtom = atom(initialValue) // initialValue : atom 값이 변경될
     - `get`: atom config를 받아 프로바이더에 저장된 값을 반환하는 함수
         - 종속성이 추적되므로, 한 원자에서 get이 한 번 이상 사용되면 원자 값이 변경될 때마다 read 한 값이 재평가된다.
     - Write-only atom
-        
-        !https://velog.velcdn.com/images/sasha1107/post/b67c2013-1925-47b3-ab82-1f07672811f6/image.png
-        
+
+         ![image (1)](https://github.com/sasha1107/TIL/assets/78977003/02e0c98c-6de2-4742-afcc-c4129294ba35)
     
     ```jsx
     const derivedAtomWithWriteOnly = atom(null, write)
