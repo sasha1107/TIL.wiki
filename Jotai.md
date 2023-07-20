@@ -423,7 +423,7 @@ const Page = () => {
 
 ```
 
-!https://velog.velcdn.com/images/sasha1107/post/d04324b5-37b0-4499-abf7-3b28aca73eca/image.gif
+![image](https://github.com/sasha1107/TIL/assets/78977003/38c71829-b23b-4ae8-844b-528df8749ddd)
 
 로컬스토리지나 세션스토리지에 상태를 저장하고 사용할 수 있다.
 
