@@ -1249,3 +1249,106 @@ function getUserEmailByIndex(userIndex) {
     return 'Error'
 }
 ```
+
+
+# 함수 다루기
+
+## 함수, 메서드, 생성자
+
+자바스크립트의 함수는 **1급 객체**
+
+- 변수나, 데이터에 담길 수 있다.
+- 매개 변수로 전달 가능 (콜백 함수)
+- 함수가 함수를 반환 (고차 함수)
+
+### 함수
+
+```js
+function func() {
+    return this;
+}
+```
+
+### 객체의 메서드
+
+- 객체에 의존성이 있는 함수
+- OOP 행동을 의미
+```js
+const obj = {
+    method() {
+        return this;
+    }
+    conciseMethod: function () {
+        return this;
+    }
+}
+```
+### 생성자 함수 (Class)
+
+- 인스턴스를 생성하는 역할
+
+```js
+function func() {
+    return this;
+}
+```
+
+
+## argument & parameter
+
+### argument
+
+- Actual Parameter
+- 함수에 들어가는 real value
+- 실제로 사용되는 인자
+
+### parameter
+
+- Formal Parameter
+- 함수 정의 시 매개변수
+
+## 복잡한 인자 관리하기
+
+- 객체 구조 분해 할당
+- 인자 순서 지킬 필요 없음
+- 들어오지 않은 인자는 `undefined`
+
+```diff
+-function createCar(name, brand, color, type) {
++function createCar({ name, brand, color, type }) {
+    return {
+        name,
+        brand,
+        color,
+        type
+    }
+}
+
+-createCar('아이오닉5', '현대', 'red', '전기')
++createCar({
++    name : '아이오닉5', 
++    brand : '현대', 
++    color : 'red', 
++    type : '전기' 
++})
+```
+
+- 필수 값 지정하기
+
+```diff
+-function createCar({ name, brand, color, type }) {
++function createCar(name, { brand, color, type }) {
+    return {
+        name,
+        brand,
+        color,
+        type
+    }
+}
+
++createCar('아이오닉5', {
++    type : '전기' 
++    brand : '현대', 
++    color : 'red', 
++})
+```
