@@ -70,3 +70,23 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 |fetching|fetch가 진행 중|
 |inactive|사용하지 않는 쿼리. 일정 시간이 지나면 가비지 컬렉터가 캐시에서 제거한다|
 |delete|가비지 컬렉터에 의해 캐시에서 제거된 쿼리|
+
+
+# Important Defaults
+
+- `useQuery`와 `useInfiniteQuery`는 기본적으로 캐시된 데이터를 stale 한 것으로 간주한다.
+  - 이 동작을 변경하려면 `staleTime` 옵션을 사용하면 된다.
+- stale 쿼리들은 다음과 같은 상황에 자동으로 refetch
+  - 쿼리의 새 인스턴스가 마운트되는 경우
+    - `refetchOnMount`
+  - window refocused
+    - `refetchOnWindowFocus`
+    - 브라우저와 개발자 도구와 앱 사이에 초점을 맞출 때에도 refetch
+  - 네트워크가 다시 연결된 경우
+    - `refetchOnReconnect`
+  - 쿼리에서 선택적으로 지정한 `refetch interval`
+    - `refetchInterval`
+- 기본적으로 "inactive" 쿼리는 5분 뒤에 가비지 컬렉트된다.
+  - 이를 변경하려면 default `cacheTime`을 `1000 * 50 * 5`가 아닌 다른 값으로 변경하면 된다.
+- 실패한 쿼리는 UI에 error를 보여주기 전에 exponential backoff delay와 함께 자동으로 3번 retry된다.
+  - 이를 변경하려면 `retry`, `retryDelay` 옵션을 `3`이 아닌 다른 값으로 변경하고 default exponential backoff fucntion을 변경하면 된다.
