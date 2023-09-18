@@ -75,19 +75,189 @@ console.log(user2);
 - 참고
   - [Factory Pattern](https://www.patterns.dev/posts/factory-pattern)
 
-# 7.3 반복자
+# Iterator (반복자 패턴)
+
+> 반복자는 컬렉션의 요소들의 기본 표현​(리스트, 스택, 트리 등)​을 노출하지 않고 그들을 하나씩 순회할 수 있도록 하는 행동 디자인 패턴이다.
 
 - [iterator helpers](https://github.com/tc39/proposal-iterator-helpers)
 - `Iterator.from()`
 
-# 7.4 장식자
+# Decorator 패턴(장식자 패턴)
+
+> 상황에 따라 어떤 객체에 책임을 덧붙이는 패턴
+
+```js
+function Espresso() {
+  this.cost = 2500;
+}
+function Water(espresso) {
+  espresso.cost = espresso.cost + 500;
+  espresso.water = 250;
+  return espresso;
+}
+function Milk(espresso) {
+  espresso.cost = espresso.cost + 500;
+  espresso.milk = 100;
+  return espresso;
+}
+var espresso = new Espresso();
+// { cost: 2500 }
+var americano = Water(new Espresso());
+// { cost: 3000, water: 250 }
+var cafeLatte = Milk(Water(new Espresso()));
+// { cost: 3500, water: 250, milk: 100 }
+```
 
 - 클래스에 적용하는 형태로 구현됨
   - https://github.com/tc39/proposal-decorators
+- 참고
+  - [Javascript Decorator Pattern](https://jeonghwan-kim.github.io/javascript-decorator-pattern/)
 
-# 7.5 전략
+# 전략 패턴
 
-# 7.6 퍼사드
+> 작업을 수행하기 위해 하나 이상의 전략(또는 알고리즘)을 캡슐화하는 패턴
+
+- 데이터 유효성 검사 시 사용할 수 있다.
+- 검증할 데이터 정의
+
+  ```js
+  var data = {
+    first_name: 'jm',
+    last_name: 'Lee',
+    age: 15,
+    username: 'test',
+  };
+  ```
+
+- 유효성 검사 설정 정의
+
+  ```js
+  validator.config = {
+    first_name: 'isNonEmpty',
+    age: 'isNumber',
+    username: 'isAlphaNum',
+  };
+
+  validator.types.isNonEmpty = {
+    validate: function (value) {
+      return value !== '';
+    },
+    instructions: '이 값은 필수',
+  };
+
+  validator.types.isNumber = ...
+  validator.types.isAlphaNum = ...
+  ```
+
+- 검사기 구현
+
+  ```js
+  var validator = {
+      // 검증 알고리즘 인터페이스 들
+      types: {},
+
+      // 에러 메시지들
+      messages: [],
+
+      // 검사 설정
+      config: {},
+
+      validate: function(data) {
+          var i, msg, type, checker, result_ok;
+          ...
+
+          // 데이터 필드를 순회하면서 데이터가 i 프로퍼티를 가지고 있다면
+          for (i in data) {
+              if (data.hasOwnProperty(i)) {
+                  type = this.config[i];
+                  checker = this.types[type];
+
+                  // 예외처리
+                  if (!type) {
+                      ...
+                  }
+                  ...
+
+                  // 데이터의 각 프로퍼티 별로 검증
+                  result_ok = checker.validate(data[i]);
+              }
+          }
+      },
+
+      hasErrors: function() {
+          return this.messages.length !== 0;
+      }
+  };
+  ```
+
+- 참고
+  - [(번역) 자바스크립트에서 전략 디자인 패턴의 힘](https://velog.io/@lky5697/the-power-of-strategy-design-pattern-in-javascript)
+  - [자바스크립트(Javascript) 디자인패턴 - 전략 패턴 (strategy pattern)](https://flowarc.tistory.com/entry/%EC%9E%90%EB%B0%94%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8Javascript-%EB%94%94%EC%9E%90%EC%9D%B8%ED%8C%A8%ED%84%B4-%EC%A0%84%EB%9E%B5-%ED%8C%A8%ED%84%B4-strategy-pattern)
+
+# Façade Pattern(퍼사드 패턴)
+
+> 주로 같이 자주 사용되는 메서드의 호출들을 묶어 새로운 메소드를 만들어주는 패턴
+
+집에서 영화를 한 편 보기위해서는 여러가지 해야하는 일들이 있다.
+
+1. 스크린을 내린다.
+2. 빔을 켠다
+3. 보고싶은 영화를 재생한다.
+4. 팝콘을 튀긴다.
+5. 맥주를 가져온다.
+
+```js
+screan.down();
+projector.on();
+movie.play();
+popcorn.pop();
+beer.pop();
+```
+
+- 퍼사드 패턴으로 이를 구현한다면,,
+
+```js
+class PlayMovie {
+  constructor(screen, projector, movie, popcorn, beer) {
+    this.screen = screen;
+    this.projector = projector;
+    this.movie = movie;
+    this.popcorn = popcorn;
+    this.beer = beer;
+  }
+
+  play() {
+    screen.down();
+    projector.on();
+    movie.play();
+    popcorn.pop();
+    beer.pop();
+  }
+
+  stop() {
+    screen.up();
+    projector.off();
+    movie.stop();
+    popcorn.off();
+    beer.off();
+  }
+}
+
+const screen = new Screen();
+const projector = new Projector();
+const movie = new Movie();
+const popcorn = new Popcorn();
+const beer = new Beer();
+
+const playMovie = new PlayMovie(screen, projector, movie, popcorn, beer);
+playMovie.play();
+playMovie.stop();
+```
+
+- `play()` 와 `stop()` 으로 간단하게 처리할 수 있다.
+
+- 참고
+  - [퍼사드 패턴(Facade Pattern)](https://kyungyeon.dev/posts/50)
 
 # Proxy Pattern (프록시 패턴)
 
