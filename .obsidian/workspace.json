@@ -11,11 +11,48 @@
             "id": "7c606a48984da0e2",
             "type": "leaf",
             "state": {
+              "type": "canvas",
+              "state": {
+                "file": "Untitled 1.canvas",
+                "viewState": {
+                  "x": 0,
+                  "y": 0,
+                  "zoom": 0
+                }
+              }
+            }
+          },
+          {
+            "id": "a5db57961c92863e",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "Untitled 1.canvas",
+                "viewState": {
+                  "x": 25.36,
+                  "y": 126,
+                  "zoom": 0
+                }
+              }
+            }
+          }
+        ],
+        "currentTab": 1
+      },
+      {
+        "id": "4f50d30dee7e1c5b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "25ac91c165e22221",
+            "type": "leaf",
+            "state": {
               "type": "markdown",
               "state": {
                 "file": "🗞️-아티클.md",
-                "mode": "source",
-                "source": false
+                "mode": "preview",
+                "source": true
               }
             }
           }
@@ -85,7 +122,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "🗞️-아티클.md",
+                "file": "Untitled 1.canvas",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -102,7 +139,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "🗞️-아티클.md",
+                "file": "Untitled 1.canvas",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +162,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "🗞️-아티클.md"
+                "file": "Untitled 1.canvas"
               }
             }
           }
@@ -146,10 +183,15 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "7c606a48984da0e2",
+  "active": "a5db57961c92863e",
   "lastOpenFiles": [
+    "sdsadsadasd.md",
+    "Untitled 1.canvas",
+    "Untitled.canvas",
+    "프론트엔드-성능최적화-가이드.md",
+    "🗞️-아티클.md",
+    "Untitled",
     "🎸-기타.md",
-    "기타.md",
-    "🗞️-아티클.md"
+    "기타.md"
   ]
 }
