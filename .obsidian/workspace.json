@@ -16,16 +16,6 @@
             }
           },
           {
-            "id": "f904105715d90917",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "Excalidraw/Drawing 2023-09-22 09.57.08.excalidraw.md"
-              }
-            }
-          },
-          {
             "id": "a6ba122db3275bc0",
             "type": "leaf",
             "state": {
@@ -38,7 +28,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       },
       {
         "id": "4f50d30dee7e1c5b",
@@ -193,7 +183,7 @@
       "obsidian-excalidraw-plugin:Create new drawing": false
     }
   },
-  "active": "a6ba122db3275bc0",
+  "active": "54c4f68b34067a77",
   "lastOpenFiles": [
     "자바스크립트 코딩 기법과 핵심 패턴.md",
     "자바스크립트-코딩-기법과-핵심-패턴.md",
