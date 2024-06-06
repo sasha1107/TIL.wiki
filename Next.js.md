@@ -1,1 +1,0 @@
-https://github.com/vercel/next.js/blob/17fd7a5ce62de42af881f48bd56f79abd437ed09/packages/next/src/client/link.tsx#L530C1-L534C1
