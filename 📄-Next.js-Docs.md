@@ -12,8 +12,8 @@
 - 써야할 케이스
     - useState, useEffect에 의존하는 기능 (ex. loggin page view, feedback form 페이지)
     - 기본 프레임워크 동작을 변경하고 싶을 때:
+        ![image](https://github.com/user-attachments/assets/537c7436-b82c-4722-ba10-54e0bfcdfbeb)
         
-        ![image.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/9ad23291-6be7-4d39-832e-cc853124769f/71da498b-ea5c-4dc4-9e25-dc93693b6c3b/image.png)
         
 
 ### Metadata
