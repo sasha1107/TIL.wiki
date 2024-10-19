@@ -1,0 +1,157 @@
+## Pages and Layouts
+
+### Templates
+
+- layout 파일과 유사
+- layout과 차이점
+    - layout
+        - 경로 전체에 걸쳐 상태 유지
+    - template
+        - 탐색 시 각 하위 레이아웃에 대해 새 인스턴스를 만든다
+        - 템플릿을 공유하는 경로 사이를 탐색할 때 컴포넌트의 새 인스턴스가 마운트되고, DOM 요소가 다시 생성되고, 상태가 유지되지 않으며. effect가 다시 동기화
+- 써야할 케이스
+    - useState, useEffect에 의존하는 기능 (ex. loggin page view, feedback form 페이지)
+    - 기본 프레임워크 동작을 변경하고 싶을 때:
+        
+        ![image.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/9ad23291-6be7-4d39-832e-cc853124769f/71da498b-ea5c-4dc4-9e25-dc93693b6c3b/image.png)
+        
+
+### Metadata
+
+- html head 내용 수정 가능 (title, meta tag)
+- `metadata` object나 [`[generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function)`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#generatemetadata-function)함수를 를 layout.js나 page.js에서 export 하여 정의
+
+---
+
+## Linking and Navigating
+
+next에서 경로를 탐색하는 방법
+
+### 1. <Link> 컴포넌트
+
+- 권장하는 방법
+- 스크롤 기본 동작 (스크롤 복원)
+    - 새로운 경로 —> 최상단으로 스크롤
+    - 뒤로가기/앞으로가기 → 스크롤 위치 유지
+    - 이 기본동작 비활성하려면
+        - Link `scroll` props → `false`로
+        - `router.push()` / `router.replace()`에 `scroll: false`를 전달
+
+### 2. useRouter 훅
+
+- 클라이언트 컴포넌트에서 사용 가능
+- Link로 구현 가능한 경우 Link 컴포넌트 사용을 권장
+
+### 3. redirect 함수
+
+- 서버 컴포넌트에서 사용 가능
+- 클라이언트 컴포넌트에서도 호출 가능하지만..
+    - 렌더링 프로세스 중에서 호출 가능
+    - 이벤트 핸들러에서는 호출할 수 없음 —> 대신 useRouter 사용할 것
+- 기본적으로 307 상태 코드 반환
+- 서버 액션에 사용하면 303 상태 코드 반환 → POST 요청의 결과로 성공 페이지로 리디렉션하는데 사용
+- **내부적으로 오류를 throw하므로 try/catch 외부에서 호출해야 함**
+- 절대 경로 허용
+- 렌더링 프로세스 전에 리디렉션하려면 next.config.js 또는  Middleware 사용하기
+
+### 4. 네이티브 History API
+
+- 페이지를 리로드하지 않고 브라우저 히스토리 스택을 업데이트 할 수 있다.
+- [`[window.history.pushState](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState)`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState)
+    - 브라우저 히스토리 스택에 새 항목 추가
+    - 이전 상태로 돌아갈 수 있다.
+- [`[window.history.replaceState](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState)`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState)
+    - 브라우저 히스토리 스택의 현재 항목을 변경
+    - 이전 상태로 돌아갈 수 없다.
+    - 사용사례: 웹의 locale 변경
+
+## Next에서 routing과 navigation 동작 방식
+
+- 서버에서는 route segment 별로 자동으로 코드 스플리팅됨
+- 클라이언트에서는 Next.js가 route segment를 prefetch 하고 캐시함
+
+### 1. 코드 스플리팅
+
+- 서버 컴폰넌트는 route segment 별로 자동 코드 스플리팅
+- 현재 경로에 필요한 코드만 내비게이션에 로드
+
+### 2. prefetching
+
+- Link 컴포넌트의 기본 동작: 뷰포트에 요소가 표시될 때 자동으로 prefetch
+    - Link 컴포넌트의 prefetch props의 값을 지정하지 않았거나 null로 지정한 경우: 기본 동작은 loading.js 사용법에 따라 달라짐
+    - prefetch={null} 혹은 undefined
+        - 렌더링된 컴포넌트의 '트리'에서 첫 번째 loading.js 파일까지의 경계까지만 프리페치,  30초 동안 캐시됩니다. 이렇게 하면 전체 동적 경로를 불러오는 데 드는 비용이 줄어들고, 즉각적인 로딩 상태를 표시하여 사용자에게 더 나은 시각적 피드백을 제공할 수 있습니다.
+    - prefetch={false} → prefetch 비활성화
+    - prefetch={true} → loading 바운더리를 넘어 전체 페이지 데이터를 프리페치
+    - develop 환경에서는 prefetch되지 않음
+- router.prefetch(): programmaticallyg하게 prefetch하기(useRouter 훅)
+
+### 3. 캐싱
+
+- 라우터 캐시가 있다. (in-memory client-side cache)
+- 탐색 시 서버에 새로 요청하는 대신 캐시를 최대한 재사용
+
+### 4. Partial Rendering
+
+- 변경되는 경로 세그먼트만 클라이언트에서 다시 렌더링되고 공유되는 세그먼트는 유지
+
+### 5. Soft Navigation
+
+- partial rendering
+- 탐색 중에 react state를 유지할 수 있도록 해준다.
+
+### 6. 뒤로가기, 앞으로가기
+
+- 스크롤 위치 유지
+- 라우터 캐시에서 route segment 재사용
+
+### 7. page 디렉토리와 app 디렉토리 간 라우팅
+
+## Loading UI and Streaming
+
+- React Suspense 사용됨
+- loading.js
+
+### Suspense로 스트리밍하기
+
+- SSR의 단계
+    1. 지정된 페이지의 모든 데이터를 서버에서 가져옴
+    2. 서버는 페이지의 HTML을 렌더링
+    3. 페이지의 HTML, CSS, JavaScript가 클라이언트로 전송
+    4. 생성된 HTML, CSS를 사용하여 non-interactive UI 표시
+    5. React는 hydrate를 해서 UI를 상호작용 가능하도록 한다.
+- 페이지가 사용자에게 표시되기 전에 서버에서 모든 fetching을 완료해야 함.
+- 스트리밍을 사용하면 페이지의 HTML을 더 작은 청크로 나누고 서버에서 클라이언트로 해당 청크를 점진적으로 전송할 수 있다.
+- 스트리밍이란: 경로를 더 작은 청크로 나누고 준비되는 대로 서버에서 클라이언트로 점진적으로 스트리밍할 수 있는 데이터 전송 기술
+- SEO — 스트리밍된 응답의 첫 부분에 head태그가 포함되도록 보장함, →  스트리밍은 서버에서 렌더링되므로 SEO에 영향을 미치지 않음
+
+## Error Handling
+
+- error.js —>  Fallback 컴포넌트로 사용
+- React Error Boundary 자동으로 래핑
+    - 에러 바운더리 내에서 에러가 발생하면 폴백 컴포넌트가 렌더링
+- 에러 컴포넌트는 오류를 복구하는 기능을 표시할 수 있다.
+
+### Error  복구
+
+- reset 함수를 사용하여 사용자에게 에러 복구를 시도하라는 메시지 표시할 수 있다.
+    - 이 함수가 실행되면 에러 바운더리의 내용을 다시 렌더링 하려고 시도
+
+### Layout에서 에러 핸들링
+
+- error.js에서 같은 세그먼트의 layout.js나 template.js의 에러를 캐치하지 못함
+    - → 부모 세그먼트의 error.js  or global-error.js에서 처리
+
+### RootLayout에서 에러 핸들링
+
+- app/global-error.js에서 처리
+- global-error.js
+    - html, body 태그를 정의해야 한다. (RootLayout 처럼)
+    - 프로덕션에서만 활성화
+
+### 서버 에러 핸들링
+
+- 서버 컴포넌트 내에서 오류가 발생하면 Next.js에서는 Error 객체를 가장 가까운 error.js에 error prop으로 전달
+    - 여기서 Error 객체는 민감한 정보를 제외하고 `message`, `digest` property만 포함된다.
+    - 오류에 포함된 잠재적으로 민감한 세부 정보가 클라이언트에 유출되는 것을 방지하기 위한 보안 예방 조치
+    - 개발 환경에서는 오류 객체가 직렬화되며 디버깅을 쉽게 할 수 있도록 원래의 오류 메시지 포함.
