@@ -177,3 +177,67 @@ next에서 경로를 탐색하는 방법
   - 여기서 Error 객체는 민감한 정보를 제외하고 `message`, `digest` property만 포함된다.
   - 오류에 포함된 잠재적으로 민감한 세부 정보가 클라이언트에 유출되는 것을 방지하기 위한 보안 예방 조치
   - 개발 환경에서는 오류 객체가 직렬화되며 디버깅을 쉽게 할 수 있도록 원래의 오류 메시지 포함.
+
+## Redirecting
+
+### `redirect`
+
+- 목적: mutation 혹은 이벤트 후 user redirect
+- Where: 서버 컴포넌트, 서버 액션, route handlers
+- Status Code: 307 (temporary redirect), 303 (Server Action)
+- 내부적으로 error를 throw하므로 try/catch 외부에서 호출해야 함
+- 렌더링 프로세스 중 클라이언트 컴포넌트에서 호출할 수 있지만, 이벤트 핸들러에서는 호출할 수 없다. -> 대신 useRouter 사용
+- 렌더링 프로세스 전에 리디렉션하려면 next.config.js 또는 Middleware 사용
+
+### `parmanentRedirect`
+
+- 목적: mutation 혹은 이벤트 후 user redirect
+- Where: 서버 컴포넌트, 서버 액션, route handlers
+- Status Code: 308 (permanent)
+- 사용자를 다른 URL로 **영구적으로** 리디렉션
+- 사용예시) 사용자 username 변경 후 사용자 프로필 URL을 업데이트하는 증 엔티티의 canonical URL을 변경 또는 이벤트 이후 자주 사용
+
+### `useRouter`
+
+- 목적: 클라이언트 사이드 navigation
+- Where: 클라이언트 컴포넌트 내 이벤트 핸들러
+- Status Code: N/A
+- 프로그래밍 방식으로 탐색할 필요 없는 경우 `<Link>` 컴포넌트 사용하기
+
+### `redirects` in `next.config.js`
+
+- 목적: path를 기반으로 들어오는 요청 리디렉션
+- Where: `next.config.js`
+- Status Code: 307 (temporary redirect), 308 (permanent)
+- 요청 경로를 destination 경로로 리디렉션
+- 페이지 URL 구조를 변경하거나 미리 알고 있는 리디렉션 목록이 있을 때 유용
+- 플랫폼에 따라 개수 제한이 있을 수 있다.
+
+### `NextResponse.redirect`
+
+- 목적: 조건에 따라 요청 리디렉션
+- Where: Middleware
+- Status Code: Any
+- 요청이 완료되기 전에 코드를 실행할 수 있다.
+- 요청에 따라 `NextResponse.redirect`를 사용하여 다른 URL로 리디렉션
+- 조건(인증, 세션 관리 등)에 따라 사용자를 리디렉션하거나 리디렉션 횟수가 많은 경우 유용
+- 실행시점: nextjs.config.js의 redirects -> Middleware -> 렌더링 프로세스
+
+---
+
+## 대규모 리디렉션 관리
+
+- 많은 수의 리디렉션(1000개 이상)을 관리하려면 Middleware를 사용하는 것을 고려할 수 있다.
+
+### 1. 리디렉션 맵 생성
+
+- 리디렉션 맵은 데이터 베이스(key-value store) 또는 JSON 파일에 저장
+- Middleware에서 데이터 베이스에서 읽고 들어오는 요청에 따라 사용자를 리디렉션
+
+### 2. data lookup 성능 최적화
+
+- 들어오는 모든 요청에 대해 대규모 데이터셋을 읽어오는 것은 느리고 비용이 많이 들 수 있다.
+- 최적화하기
+  - Vercel Edge Config 또는 Redis와 같이 빠른 읽기에 최적화된 데이터 베이스 사용
+  - [Bloom filer](https://en.wikipedia.org/wiki/Bloom_filter)와 같이 데이터 조회 전략을 사용하여 대용량 리디렉션 파일이나 데이터베이스를 읽기 전에 리디렉션이 존재하는지 효율적으로 확인
+  - [npm bloom_filters](https://www.npmjs.com/package/bloom-filters)
