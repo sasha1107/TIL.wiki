@@ -241,3 +241,21 @@ next에서 경로를 탐색하는 방법
   - Vercel Edge Config 또는 Redis와 같이 빠른 읽기에 최적화된 데이터 베이스 사용
   - [Bloom filer](https://en.wikipedia.org/wiki/Bloom_filter)와 같이 데이터 조회 전략을 사용하여 대용량 리디렉션 파일이나 데이터베이스를 읽기 전에 리디렉션이 존재하는지 효율적으로 확인
   - [npm bloom_filters](https://www.npmjs.com/package/bloom-filters)
+
+## Route Groups
+
+- app router에서 route group을 사용하여 폴더가 URL 경로에 포함되지 않도록 할 수 있다.
+- URL 경로 구조에 영향을 주지 않고 route segment와 프로젝트 파일을 논리적 그룹으로 구성할 수 있다.
+- 사용 사용사례
+  - 사이트 섹션, 의도, 혹은 팀 별로 route를 그룹화
+  - 동일한 route segment 레벨에서 중첩 레이아웃 활성화
+  - 공통 세그먼트의 특정 경로에 로딩 스켈레톤 추가하기 (`loading.js`)
+- 그룹화된 경로들은 유일해야 한다. (겹치면 안됨)
+
+### 컨벤션
+
+> 폴더 이름을 괄호로 묶어 route group 생성
+>
+> `(folderName)`
+
+- routing group 이름은 정리를 위한 것 외에는 특별한 의미가 없음.
