@@ -379,3 +379,13 @@ export default async function Page({
 ```
 
 -> 향후 타입스크립트 플러그인에 의해 자동으로 수행될 수 있다.
+
+## Parallel Routes
+
+병렬 경로를 사용하면 동일한 레이아웃 내에서 하나 이상의 페이지를 동시에 또는 조건부로 렌더링할 수 있다.
+
+### Slots
+
+- 병렬 경로는 named slot을 사용하여 만들어짐.
+- 컨벤션: `@folderName`
+- 슬롯은 shared parent layout에 props로 전달됨
