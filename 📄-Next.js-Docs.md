@@ -389,3 +389,26 @@ export default async function Page({
 - 병렬 경로는 named slot을 사용하여 만들어짐.
 - 컨벤션: `@folderName`
 - 슬롯은 shared parent layout에 props로 전달됨
+
+![image](https://github.com/user-attachments/assets/507b3299-4dac-4d2d-a22a-20a8fad8aa7e)
+
+```tsx
+export default function Layout({
+  children,
+  team,
+  analytics,
+}: {
+  children: React.ReactNode
+  analytics: React.ReactNode
+  team: React.ReactNode
+}) {
+  return (
+    <>
+      {children}
+      {team}
+      {analytics}
+    </>
+  )
+}
+```
+
