@@ -316,3 +316,66 @@ import { Button } from "@/components/button";
 
 - 전역적으로 공유되는 애플리케이션 코드를 루트 앱 디렉토리에 저장
 - 이를 사용하는 경로 세그먼트에 보다 구체적인 애플리케이션 코드를 분할
+
+## Dynamic Routes
+
+- 정확한 세그먼트 이름을 미리 알리 못하고 동적 데이터로 경로를 생성
+- 요청 시 채워지거나 빌드 시 prerender되는 동적 세그먼트
+
+### 컨벤션
+
+> 폴더 이름을 대괄호로 묶어 생성
+>
+> `[folderName]`
+
+- 동적 세그먼트는 `layout`, `page`, `route`, `generateMetadata` 함수에 `params` 라는 props로 전달됨
+- 🌟Next.js 15 - params 프로퍼티는 promise이기 때문에 async/await를 사용하거나 React use를 사용해야 한다.
+- 이전 버전과의 호환성을 위해 Next.js 15에서는 여전히 동기식으로 엑세스할 수 있지만 이 동작은 향후 deprecated될 예정
+- 버전 14 이하에서 params는 동기식 props
+
+### `generateStaticParams`
+
+- 온디맨드가 아닌 **빌드 시점에 정적으로** 경로를 생성
+- `generateStaticParams` 내에서 `fetch`를 사용하면 요청이 자동으로 메모화됨.
+
+### Catch-all Segments
+
+> `[...folderName]`
+
+- 모든 후속 세그먼트를 포함하도록 함
+
+| Route                        | Example URL   |                             | params |
+| ---------------------------- | ------------- | --------------------------- | ------ |
+| `app/shop/[...slug]/page.js` | `/shop/a`     | `{ slug: ['a'] }`           |
+| `app/shop/[...slug]/page.js` | `/shop/a/b`   | `{ slug: ['a', 'b'] }`      |
+| `app/shop/[...slug]/page.js` | `/shop/a/b/c` | `{ slug: ['a', 'b', 'c'] }` |
+
+### Optional Catch-all Segments
+
+> `[[...folderName]]`
+
+- 이중 대괄호 안에 포함하여 선택사항으로 만들 수 있다.
+- 매개변수가 없는 경로도 일치 (`/shop`)
+
+### 타입스크립트
+
+- params 타입 -> 15 버전에서부터 Promise로 변경됨
+
+```tsx
+// 15 버전 이전
+export default function Page({ params }: { params: { slug: string } }) {
+  return <h1>My Page</h1>;
+}
+```
+
+```tsx
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return <h1>My Page</h1>;
+}
+```
+
+-> 향후 타입스크립트 플러그인에 의해 자동으로 수행될 수 있다.
