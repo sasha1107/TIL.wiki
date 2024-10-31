@@ -471,6 +471,8 @@ export default function Layout({
 
 ### 예시
 
+![image](https://github.com/user-attachments/assets/ca7d20ad-aefa-4a88-8647-61209df5cfbc)
+
 - 이를 통헤 모달을 만들 때의 다음과 같은 일반적인 문제를 해결할 수 있다.
   - URL을 통해 모달 컨텐츠를 공유할 수 있게 만들ㄹ기
   - 페이지가 새로고침될 때 모달을 닫는 대신 Context 유지하기
