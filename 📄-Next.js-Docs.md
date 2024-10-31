@@ -389,6 +389,7 @@ export default async function Page({
 - 병렬 경로는 named slot을 사용하여 만들어짐.
 - 컨벤션: `@folderName`
 - 슬롯은 shared parent layout에 props로 전달됨
+- 슬롯은 route segment가 아니며 url 구조에 영향을 미치지 않음
 
 ![image](https://github.com/user-attachments/assets/507b3299-4dac-4d2d-a22a-20a8fad8aa7e)
 
@@ -398,9 +399,9 @@ export default function Layout({
   team,
   analytics,
 }: {
-  children: React.ReactNode
-  analytics: React.ReactNode
-  team: React.ReactNode
+  children: React.ReactNode;
+  analytics: React.ReactNode;
+  team: React.ReactNode;
 }) {
   return (
     <>
@@ -408,7 +409,71 @@ export default function Layout({
       {team}
       {analytics}
     </>
-  )
+  );
 }
 ```
 
+### Acive state and navigation
+
+- 기본적으로 Next.js는 각 슬록의 활성상태(active state)를 추적한다.
+- 그러나 슬롯 내에 렌더링되는 콘텐츠는 navigation 유형에 따라 달라진다.
+
+**Soft Navigation**
+
+- 변경된 경로 세그먼트만 다시 부분적으로 렌더링하는 것
+- 클라이언트 navigation 중에 Next.js는 partial render를 수행하여 슬롯 내의 하위 페이지를 변경하는 동시에 다른 슬롯의 활성 하위 페이지가 현재 URL과 일치하지 않더라도 이를 유지.
+
+**Hard Navigation**
+
+- 전체 체이지 로드(브라우저 새로고침) 후 Next.js는 현재 URL과 일치하지 않는 슬롯의 활성 상태를 확인할 수 없다.
+- 대신 일치하지 않는 슬롯에 대해 `default.js` 파일을 렌더링하거나, `default.js` 파일이 존재하지 않는 경우 `404`를 렌더링한다.
+
+#### `default.js`
+
+- 초기 로드 혹은 전체 페이지를 다시 로드하는 동안 일치하지 않는 슬롯에 대한 폴백으로 렌더링할 파일
+
+#### `useSelectedLayoutSegment(s)`
+
+- 슬롯 내에서 active 경로 세그먼트를 읽을 수 있는 `parallelRoutesKey` 매개변수를 허용한다.
+
+### 예시
+
+#### Conditional Routes
+
+- 병렬 경로를 사용하여 user role에 따라 조건부로 경로를 렌더링할 수 있다.
+- 예) admin, user 역할에 대해 다른 대시보드 페이지를 렌더링할 수 있다.
+
+#### Tab Groups
+
+- 슬롯 안에 `layout`을 추가하여 사용자가 슬롯을 독립적으로 탐색할 수 있도록 할 수 있다.
+- 이 기능은 탭을 만들 때 유용하다.
+
+#### 모달
+
+- 병렬 경로를 Intercepting Route와 함께 사용하여 _딥링킹을 지원하는 모달_(?)을 만들 수 있다.
+- 이를 통헤 모달을 만들 때의 다음과 같은 일반적인 문제를 해결할 수 있다.
+  - URL을 통해 모달 컨텐츠를 공유할 수 있게 만들ㄹ기
+  - 페이지가 새로고침될 때 모달을 닫는 대신 Context 유지하기
+  - 뒤로가기 탐색 시 이전 경로로 이동하지 않고 모달 닫기
+  - 앞으로가기 탐색 시 모달 다시 열기
+
+## Intercepting Routes
+
+- 현재 표기되는 페이지의 레이아웃을 그대로 사용하면서 화면 상에 표현되는 url에 따라 추가적인 뷰를 그릴 수 있게 합니다.
+- 사용자가 다른 컨텍스트로 전환하지 않고 경로의 콘텐츠를 표시하려는 경우 유용
+
+### 컨벤션
+
+> `(..)folderName`
+
+- `(..)` 표기 시에 한 디렉토리 위의 route를 인터셉트 하며
+- `(...)` 표기 시 app 디렉토리를 기준으로 relative path를 인터셉트 합니다.
+
+### 예시
+
+- 이를 통헤 모달을 만들 때의 다음과 같은 일반적인 문제를 해결할 수 있다.
+  - URL을 통해 모달 컨텐츠를 공유할 수 있게 만들ㄹ기
+  - 페이지가 새로고침될 때 모달을 닫는 대신 Context 유지하기
+  - 뒤로가기 탐색 시 이전 경로로 이동하지 않고 모달 닫기
+  - 앞으로가기 탐색 시 모달 다시 열기
+    [Intercepting Routes Example](https://nextgram.vercel.app/)
