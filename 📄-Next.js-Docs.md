@@ -479,3 +479,365 @@ export default function Layout({
   - 뒤로가기 탐색 시 이전 경로로 이동하지 않고 모달 닫기
   - 앞으로가기 탐색 시 모달 다시 열기
     [Intercepting Routes Example](https://nextgram.vercel.app/)
+
+## Route Handlers
+
+- app 디렉토리 내에서만 사용 가능
+
+### 컨벤션
+
+> app 디렉터리 내의 `route.js` 파일에 정의
+
+- 지원 메서드
+  - GET
+  - POST
+  - PUT
+  - DELETE
+  - PATCH
+  - HEAD
+  - OPTIONS
+  - 그 외 지원하지 않는 메서드가 호출되면 `405 Method Not Allowed` 반환
+
+### Behavior
+
+#### 캐싱
+
+- 기본적으로 캐시되지 않는다.
+- `GET` 메서드에 대해 캐싱을 선택할 수 있다. (다른 메서드는 캐시되지 않음)
+- `GET` 메서드를 캐시하려면 라우터 핸들러 파일에 `export const dynamic = 'force-static'` 다음과 같이 추가
+
+#### Special Route Handlers
+
+- `sitemap.ts`, `opengraph-image.tsx`, `icon.tsx` 등
+- 동적 api 또는 dynamic config options를 사용하지 않는 한 기본적으로 정적으로 유지
+
+#### 라우트
+
+- route를 가장 낮은 수준의 라우팅 primitive로 간주할 수 있다.
+- `page.js`와 동일한 경로에 `route.js` 파일이 있을 수 없다.
+
+### 예시
+
+#### 캐시 revalidating
+
+```ts
+export const revalidate = 60;
+
+export async function GET() {
+  const data = await fetch("https://api.vercel.app/blog");
+  const posts = await data.json();
+
+  return Response.json(posts);
+}
+```
+
+#### 쿠키
+
+- `next/header` 의 `cookies`로 쿠키를 읽거나 설정할 수 있다.
+- 또한 [`Set-Cookie`](https://developer.mozilla.org/ko/docs/Web/HTTP/Headers/Set-Cookie) 헤더를 사용해서 새 `Response`를 반환할 수도 있다
+
+```ts
+import { cookies } from "next/headers";
+
+export async function GET(request: Request) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token");
+
+  return new Response("Hello, Next.js!", {
+    status: 200,
+    headers: { "Set-Cookie": `token=${token.value}` },
+  });
+}
+```
+
+- 기본 웹 API를 사영하여 요청에서 쿠키를 읽을 수도 있다.
+
+```ts
+import { type NextRequest } from "next/server";
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get("token");
+}
+```
+
+## Middleware
+
+- 요청이 완료되기 전에 코드를 실행할 수 있다.
+- 그 다음 들어오는 요청에 따라 rewriting, redirecting, request/response header 수정 등을 수행할 수 있다.
+- 미들웨어는 캐시된 콘텐츠와 경로가 일치하기 전에 실행
+
+### 유즈케이스
+
+- 인증 및 권한 부여: 특정 페이지 또는 API 경로에 대한 액세스 권한을 부여하기 전에 사용자 신원을 확인하고 세션 쿠키를 확인한다.
+- 서버 사이드 리다이렉트: 특정 조건(user role, locale 등)에 따라 서버 수준에서 사용자를 리디렉션
+- path rewriting: 요청 속성에 따라 API 경로 또는 페이지의 경로를 동적으로 다시 작성하여 A/B 테스트, 기능 롤아웃(?) 또는 레거시 경로를 지원
+- 봇 탐지: 봇 트래픽을 감지하고 차단하여 리소스 보호
+- 로깅 및 분삭: 페이지 또는 APi로 처리하기 전에 요청 데이터를 캡쳐하고 분석하여 인사이트를 확보할 수 있음
+- 기능 플래그 지정: 원활한 기능 출시 또는 테스트를 위해 동적으로 기능을 활성화/비활성화
+
+### 미들웨어가 부적합한 케이스
+
+- 복잡한 데이터 페칭 및 조작: 미들웨어는 직접적인 데이터 페칭이나 조작을 위해 설계되지 않음 -> route handler 또는 서버사이드 유틸리티 내에서 수행
+- 무거운 계산 작업: 미들웨어는 가볍고 빠르게 응답해야 함. 그렇지 않으면 페이지 로드가 지연될 수 있다. -> 무거운 계산 작업이나 장기간 실행되는 프로세스는 전용 라우트 핸들러 내에서 수행해야 한다.
+- 광범위한 세션 관리: 미들웨어는 기본적인 세션 작업을 관리할 수 있지만, 광범위한 세션 관리는 전용 인증 서비스 또는 라우트 핸들러 내에서 관리해야 한다.
+- 데이터 베이스 직접적인 조작: 미들웨어 내에서 직접 데이터베이스 작업을 수행하는 것은 권장되지 않음 --> 라우터 핸들러, 서버 사이드 유틸 내에서 수행
+
+### 컨벤션
+
+> `middleware.ts` 파일에 정의
+
+- 프로젝트 당 하나의 `middleware.ts` 파일만 지원되지만
+- 미들웨어 로직을 모듈식으로 구성할 수 있다.
+- 미들웨어 기능을 별도의 `.ts` 파일로 분리하여 main `middleware.ts` 파일에서 import하여 사용할 수 있다.
+
+### 경로 매칭
+
+- 미들웨어는 프로젝트의 모든 경로에 대해 호출됨
+- 따라서 특정 경로를 정확하게 타겟팅하거나 제외하려면 matcher를 사용
+- 실행 순서
+  1. `next.config.js`의 `headers`
+  2. `next.config.js`의 `redirects`
+  3. **Middleware**
+  4. `next.config.js`의 `beforeFiles`(rewrites)
+  5. 파일시스템 Routes
+  6. `next.config.js`의 `afterFiles`(rewrites)
+  7. Dynamic Routes
+  8. `next.config.js`의 `fallback`(rewrites)
+
+#### Matcher
+
+- `matcher`를 사용하여 특정 경로에서 실행되도록 미들웨어를 필터링
+- 단일 경로/여러 경로(배열로) 매치시킬 수 있다.
+- 정규식 허용
+- `missing` 또는 `has` 배열을 조합하여 특정 요청에 대해 미들웨어를 우회할 수 있다.
+
+```ts
+export const config = {
+  matcher: ["/about/:path*", "/dashboard/:path*"],
+};
+```
+
+#### Conditional Statements
+
+```ts
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+export function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/about")) {
+    return NextResponse.rewrite(new URL("/about-2", request.url));
+  }
+
+  if (request.nextUrl.pathname.startsWith("/dashboard")) {
+    return NextResponse.rewrite(new URL("/dashboard/user", request.url));
+  }
+}
+```
+
+### NextResponse
+
+- `redirect`: 들어오는 요청을 다른 URL로 리디렉션
+- `rewrite`: 들어오는 요청을 주어진 URL을 표시하여 rewrite
+- API Routes, getSeverSidePorps, rewrite 대상에 대한 요청 헤더 설정
+- 응답 쿠키 설정
+- 응답 헤더 설정
+
+---
+
+- 미들웨어에서 응답을 생성하려면..
+  - 응답을 생성하는 경로(페이지 또는 라우트 핸들러)로 rewrite
+  - NextResponse를 직접 반환
+
+### 쿠키 사용
+
+- 쿠키는 일반 헤더이다.
+- 요청 시에는 `Cookie` 헤더에 저장됨
+- 응딥 시에는 `Set-Cookie` 헤더에 저장됨
+- `NextRequest`, `NextResponse`에서 쿠키를 읽고 쓸 수 있다.
+- request
+  - cookies의 메서드: `get`, `set`, `delete`, `getAll`, `has`, `clear`
+- respose
+  - cookies의 메서드: `get`, `getAll`, `set`, `delete`
+
+### 헤더 설정
+
+- `NextResponse` API를 사용하여 요청 및 응답 헤더를 설정할 수 있다.(Next 13 부터)
+
+```ts
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+export function middleware(request: NextRequest) {
+  // Clone the request headers and set a new header `x-hello-from-middleware1`
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-hello-from-middleware1", "hello");
+
+  // You can also set request headers in NextResponse.next
+  const response = NextResponse.next({
+    request: {
+      // New request headers
+      headers: requestHeaders,
+    },
+  });
+
+  // Set a new response header `x-hello-from-middleware2`
+  response.headers.set("x-hello-from-middleware2", "hello");
+  return response;
+}
+```
+
+### CORS
+
+- 미들웨어에서 CORS 헤더를 설정하여 `simple`, `preflight` 요청을 포함한 Cross-origin 요청을 허용할 수 있다.
+- Route handler에서 개별 경로에 대한 CORS 헤더를 구성할 수 있다.
+
+```ts
+import { NextRequest, NextResponse } from "next/server";
+
+const allowedOrigins = ["https://acme.com", "https://my-app.org"];
+
+const corsOptions = {
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+export function middleware(request: NextRequest) {
+  // Check the origin from the request
+  const origin = request.headers.get("origin") ?? "";
+  const isAllowedOrigin = allowedOrigins.includes(origin);
+
+  // Handle preflighted requests
+  const isPreflight = request.method === "OPTIONS";
+
+  if (isPreflight) {
+    const preflightHeaders = {
+      ...(isAllowedOrigin && { "Access-Control-Allow-Origin": origin }),
+      ...corsOptions,
+    };
+    return NextResponse.json({}, { headers: preflightHeaders });
+  }
+
+  // Handle simple requests
+  const response = NextResponse.next();
+
+  if (isAllowedOrigin) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+  }
+
+  Object.entries(corsOptions).forEach(([key, value]) => {
+    response.headers.set(key, value);
+  });
+
+  return response;
+}
+
+export const config = {
+  matcher: "/api/:path*",
+};
+```
+
+### Response 생성
+
+- 미들웨어에서 `Response`/`NextResponse`를 반환하여 직접 응답할 수 있다.
+- Next 13부터 가능
+
+```ts
+import type { NextRequest } from "next/server";
+import { isAuthenticated } from "@lib/auth";
+
+// Limit the middleware to paths starting with `/api/`
+export const config = {
+  matcher: "/api/:function*",
+};
+
+export function middleware(request: NextRequest) {
+  // Call our authentication function to check the request
+  if (!isAuthenticated(request)) {
+    // Respond with JSON indicating an error message
+    return Response.json(
+      { success: false, message: "authentication failed" },
+      { status: 401 }
+    );
+  }
+}
+```
+
+#### `waitUntil`, `NextFetchEvent`
+
+- `NextFetchEvent`
+  - 네이티브 `FetchEvent`를 확장
+  - `waitUntil` 메서드를 포함
+    - 프로미스를 인수로 받아 프로미스가 settle될 때까지 미들웨어의 수명을 연장
+    - 이 작업은 백그라운드에서 작업을 수행할 때 유용
+
+```ts
+import { NextResponse } from "next/server";
+import type { NextFetchEvent, NextRequest } from "next/server";
+
+export function middleware(req: NextRequest, event: NextFetchEvent) {
+  event.waitUntil(
+    fetch("https://my-analytics-platform.com", {
+      method: "POST",
+      body: JSON.stringify({ pathname: req.nextUrl.pathname }),
+    })
+  );
+
+  return NextResponse.next();
+}
+```
+
+### 고급 미들웨어 플래그
+
+```js
+// next.config.js
+module.exports = {
+  skipMiddlewareUrlNormalize: true,
+  skipTrailingSlashRedirect: true,
+};
+```
+
+- `skipMiddlewareUrlNormalize` (13.1부터)
+  - URL 정규화를 비활성화
+  - 이렇게 하면 직접 방문과, client transtition을 동일하게 처리할 수 있다.
+- `skipTrailingSlashRedirect` (13.1부터)
+  - 후행 슬래시를 추가하거나 제거하기 위한 리디렉션을 비활성화
+  - 이렇게 하면 미들웨어 내부에서 사용자 커스텀 처리를 통해 일부 경로에는 후행 슬래시를 유지하지만 다른 경로에는 유지하지 않도록 할 수 있으므로 점진적 마이그레이션이 더 쉬워진다.
+
+### 유닛 테스팅(experimental Next 15.1~)
+
+- `next/experimental/testing/server` 패키지에 미들웨어 파일을 유닛 테스트하는 데 도움이 되는 유틸리티가 포함
+- 유닛테스트 미들웨어는 코드가 프로덕션 환경에 도달하기 전에 원하는 경로에서만 실행되고 사용자 커스텀 라우팅 로직이 의도대로 작동하는지 확인하는데 도움이 됨.
+- `unstable_doesMiddlewareMatch` 함수를 사용하여 제공된 URL, 헤더 및 쿠키에 대해 미들웨어가 실행될지 여부를 확인할 수 있다.
+
+```ts
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+
+expect(
+  unstable_doesMiddlewareMatch({
+    config,
+    nextConfig,
+    url: "/test",
+  })
+).toEqual(false);
+```
+
+- 전체 미들웨어 함수도 테스트할 수 있다.
+
+```ts
+import { isRewrite, getRewrittenUrl } from "next/experimental/testing/server";
+
+const request = new NextRequest("https://nextjs.org/docs");
+const response = await middleware(request);
+expect(isRewrite(response)).toEqual(true);
+expect(getRewrittenUrl(response)).toEqual("https://other-domain.com/docs");
+// getRedirectUrl could also be used if the response were a redirect
+```
+
+### 런타임
+
+- 미들웨어는 현재 **Edge 런타임**과 호환되는 API만 지원
+  - 보다 제한된 API 집합을 포함
+  - 모든 Node.js의 API를 지원하지 않는다.
+  - Edge Runtime은 ISR을 지원하지 않는다.
+- Node.js 전용 API는 지원되지 않습니다.
+  - 모든 Node.js API 및 에코시스템의 호환 패키지에 엑세스힐 수 있는 런타임
