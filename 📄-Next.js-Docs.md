@@ -856,6 +856,9 @@ expect(getRewrittenUrl(response)).toEqual("https://other-domain.com/docs");
 기본적으로 넥스트는 성능을 개선하고 비용을 절감하기 위해 가능한 한 많이 캐시한다. 즉 사용자가 옵트 아웃하지 않는 한 경로가 정적으로 렌더링되고 데이터 요청이 캐시된다.
 아래 다이어그램은 기본 캐싱 동작을 보여준다:
 
+![image](https://github.com/user-attachments/assets/e36cb964-4c38-44b4-8193-34aa06d011ed)
+
+
 - 빌드 타임에 경로가 정적으로 렌더링되는 경우
 - 정적 경로가 처음 방문 경우
 
